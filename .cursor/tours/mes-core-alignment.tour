@@ -1,0 +1,60 @@
+{
+  "title": "非凡MES核心对齐 v3.0 - State Machine, Hours, Pause, KPI",
+  "steps": [
+    {
+      "file": "services/order-center/internal/biz/state_machine.go",
+      "line": 10,
+      "description": "1. OrderStatus 定义（新增 StatusPaused = 10）。状态机是所有转换的唯一入口，符合技术方案。",
+      "title": "状态枚举"
+    },
+    {
+      "file": "services/order-center/internal/biz/state_machine.go",
+      "line": 25,
+      "description": "2. ValidTransitions 包含暂停/恢复路径 (InProgress <-> Paused, Paused -> Completed)。",
+      "title": "有效转换表"
+    },
+    {
+      "file": "services/order-center/internal/biz/state_machine.go",
+      "line": 342,
+      "description": "3. onPause/onResume actions：设置 Paused 标志、计算 TotalPauseSeconds、更新 PausedAt。符合 FIX-04。",
+      "title": "暂停/恢复 Action"
+    },
+    {
+      "file": "services/order-center/internal/biz/state_machine.go",
+      "line": 364,
+      "description": "4. persistActionFields() 在事务内持久化所有修改字段（包括 paused_* 4字段），解决 v1.0 内存修改问题。",
+      "title": "持久化逻辑"
+    },
+    {
+      "file": "services/order-center/internal/biz/hours.go",
+      "line": 36,
+      "description": "5. calculateCreditedHours() 精确实现 PRD D.2 公式：C = A (B≤A) | 2A-B (A<B≤1.5A) | 0 (B>1.5A) + ROUND(0.1)。",
+      "title": "工时公式核心"
+    },
+    {
+      "file": "services/order-center/internal/biz/inspection.go",
+      "line": 90,
+      "description": "6. QCPass() 和 inspect() 在 StatusClosed 时调用 recordHoursForQC()，解决 'QC通过未触发工时计算' P1 问题。",
+      "title": "QC → Hours 触发"
+    },
+    {
+      "file": "services/data-center/internal/biz/performance.go",
+      "line": 36,
+      "description": "7. calculatePerformanceScore() 完整6KPI加权 (K4报废率基于ScrappedQty, K6返工率基于ReworkCount)。",
+      "title": "绩效KPI"
+    },
+    {
+      "file": "frontend/pc/src/utils/constants.ts",
+      "line": 26,
+      "description": "8. PRIORITY_MAP 升级为10级，精确匹配UI规范颜色和文案。",
+      "title": "前端优先级对齐"
+    },
+    {
+      "file": "services/order-center/internal/biz/pool.go",
+      "line": 67,
+      "description": "9. RecycleTimeoutOrders() 实现未开工惩罚 + 1.5x 强制回收逻辑框架，准备好接 cron 调度器。",
+      "title": "回收定时器"
+    }
+  ],
+  "description": "本 tour 覆盖 v3.0 所有核心对齐变更：状态机、工时公式、暂停机制、QC触发、绩效KPI、前端10级优先级、回收逻辑。用于团队 onboarding 和代码审查。"
+}
