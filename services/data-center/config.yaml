@@ -1,0 +1,8 @@
+server:
+  http:
+    addr: 0.0.0.0:8004
+  grpc:
+    addr: 0.0.0.0:9004
+database:
+  driver: mysql
+  source: root:root123@tcp(127.0.0.1:3306)/feifan_mes?charset=utf8mb4&parseTime=True&loc=Local

@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: feifan-mes-config
+  namespace: feifan-mes
+data:
+  # Service URLs
+  API_GATEWAY_ADDR: "api-gateway:8000"
+  USER_CENTER_ADDR: "user-center:8001"
+  ORDER_CENTER_ADDR: "order-center:8002"
+  NOTIFICATION_CENTER_ADDR: "notification-center:8003"
+  DATA_CENTER_ADDR: "data-center:8004"
+
+  # gRPC endpoints
+  USER_CENTER_GRPC_ADDR: "user-center:9001"
+  ORDER_CENTER_GRPC_ADDR: "order-center:9002"
+  NOTIFICATION_CENTER_GRPC_ADDR: "notification-center:9003"
+  DATA_CENTER_GRPC_ADDR: "data-center:9004"
+
+  # JWT Settings
+  JWT_ISSUER: "feifan-mes"
+  JWT_EXPIRATION: "24h"
+  JWT_REFRESH_EXPIRATION: "168h"
+
+  # Rate Limit Settings
+  RATE_LIMIT_ENABLED: "true"
+  RATE_LIMIT_RATE: "100"
+  RATE_LIMIT_BURST: "200"
+
+  # Redis
+  REDIS_ADDR: "redis:6379"
+  REDIS_DB: "0"
+
+  # MySQL
+  MYSQL_HOST: "mysql"
+  MYSQL_PORT: "3306"
+  MYSQL_USER: "root"
+  MYSQL_DATABASE: "feifan_mes"
+
+  # MinIO
+  MINIO_ENDPOINT: "minio:9000"
+  MINIO_SSL: "false"
+  MINIO_BUCKET: "feifan-mes"
+
+  # Logging
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+
+  # Server
+  SERVER_SHUTDOWN_TIMEOUT: "30s"

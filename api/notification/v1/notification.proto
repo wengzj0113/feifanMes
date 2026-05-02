@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package notification.v1;
+
+option go_package = "feifanMES/api/notification/v1;v1";
+
+service NotificationService {
+  // 消息模板
+  rpc CreateTemplate(CreateTemplateReq) returns (TemplateVO);
+  rpc UpdateTemplate(UpdateTemplateReq) returns (TemplateVO);
+  rpc ListTemplates(ListTemplatesReq) returns (ListTemplatesVO);
+  // 消息发送
+  rpc SendMessage(SendMessageReq) returns (SendMessageVO);
+  rpc ListMessages(ListMessagesReq) returns (ListMessagesVO);
+  rpc MarkRead(MarkReadReq) returns (MarkReadVO);
+  rpc MarkAllRead(MarkAllReadReq) returns (MarkAllReadVO);
+  rpc GetUnreadCount(GetUnreadCountReq) returns (UnreadCountVO);
+  // 推送通道
+  rpc GetPushChannels(GetPushChannelsReq) returns (PushChannelsVO);
+  rpc UpdatePushChannel(UpdatePushChannelReq) returns (PushChannelVO);
+  // 消息偏好
+  rpc GetUserPreferences(GetUserPreferencesReq) returns (UserPreferencesVO);
+  rpc UpdateUserPreferences(UpdateUserPreferencesReq) returns (UserPreferencesVO);
+}
+
+message TemplateVO {
+  int64 id = 1;
+  string template_code = 2;
+  string template_name = 3;
+  string event_type = 4;
+  string title_tpl = 5;
+  string content_tpl = 6;
+  repeated string channels = 7;
+  int32 status = 8;
+}
+
+message CreateTemplateReq {
+  int64 tenant_id = 1;
+  string template_code = 2;
+  string template_name = 3;
+  string event_type = 4;
+  string title_tpl = 5;
+  string content_tpl = 6;
+  repeated string channels = 7;
+}
+
+message UpdateTemplateReq {
+  int64 id = 1;
+  string template_name = 2;
+  string title_tpl = 3;
+  string content_tpl = 4;
+  repeated string channels = 5;
+  int32 status = 6;
+}
+
+message ListTemplatesReq { int32 page = 1; int32 page_size = 2; int64 tenant_id = 3; }
+message ListTemplatesVO { repeated TemplateVO items = 1; int32 total = 2; }
+
+message MessageVO {
+  int64 id = 1;
+  int64 tenant_id = 2;
+  int64 user_id = 3;
+  string title = 4;
+  string content = 5;
+  string event_type = 6;
+  int32 is_read = 7;
+  string created_at = 8;
+}
+
+message SendMessageReq {
+  int64 tenant_id = 1;
+  repeated int64 user_ids = 2;
+  string event_type = 3;
+  map<string, string> params = 4;
+}
+message SendMessageVO {}
+
+message ListMessagesReq { int64 user_id = 1; int32 page = 2; int32 page_size = 3; int32 is_read = 4; }
+message ListMessagesVO { repeated MessageVO items = 1; int32 total = 2; }
+message MarkReadReq { int64 message_id = 1; int64 user_id = 2; }
+message MarkReadVO {}
+message MarkAllReadReq { int64 user_id = 1; }
+message MarkAllReadVO {}
+message GetUnreadCountReq { int64 user_id = 1; }
+message UnreadCountVO { int32 count = 1; }
+
+message PushChannelVO {
+  string channel_code = 1;
+  string channel_name = 2;
+  string config = 3;
+  int32 enabled = 4;
+}
+
+message GetPushChannelsReq { int64 tenant_id = 1; }
+message PushChannelsVO { repeated PushChannelVO items = 1; }
+
+message UpdatePushChannelReq {
+  int64 tenant_id = 1;
+  string channel_code = 2;
+  string config = 3;
+  int32 enabled = 4;
+}
+
+message UserPreferenceItem {
+  string event_type = 1;
+  repeated string channels = 2;
+  int32 enabled = 3;
+}
+
+message GetUserPreferencesReq { int64 user_id = 1; int64 tenant_id = 2; }
+message UserPreferencesVO { repeated UserPreferenceItem items = 1; }
+
+message UpdateUserPreferencesReq {
+  int64 user_id = 1;
+  int64 tenant_id = 2;
+  repeated UserPreferenceItem items = 3;
+}

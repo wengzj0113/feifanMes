@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package data.v1;
+
+option go_package = "feifanMES/api/data/v1;v1";
+
+service DataService {
+  // 仪表盘
+  rpc GetDashboardSummary(DashboardSummaryReq) returns (DashboardSummaryVO);
+  rpc GetTodayStats(TodayStatsReq) returns (TodayStatsVO);
+  // 工单统计
+  rpc GetOrderStats(OrderStatsReq) returns (OrderStatsVO);
+  rpc GetOrderTrend(OrderTrendReq) returns (OrderTrendVO);
+  // 产能统计
+  rpc GetProductionStats(ProductionStatsReq) returns (ProductionStatsVO);
+  rpc GetDeptProduction(DeptProductionReq) returns (DeptProductionVO);
+  // 绩效
+  rpc GetEmployeePerformance(EmployeePerformanceReq) returns (EmployeePerformanceVO);
+  rpc GetDeptPerformance(DeptPerformanceReq) returns (DeptPerformanceVO);
+  // 工时汇总
+  rpc GetHoursSummary(HoursSummaryReq) returns (HoursSummaryVO);
+  rpc GetMonthlyHoursReport(MonthlyHoursReq) returns (MonthlyHoursVO);
+  // 报表导出
+  rpc ExportOrderReport(ExportOrderReportReq) returns (ExportOrderReportVO);
+}
+
+// 仪表盘
+message DashboardSummaryReq { int64 tenant_id = 1; }
+message DashboardSummaryVO {
+  int32 total_orders = 1;
+  int32 pending_orders = 2;
+  int32 in_progress_orders = 3;
+  int32 today_completed = 4;
+  double today_output = 5;
+  int32 pool_count = 6;
+  int32 overdue_count = 7;
+  double monthly_hours = 8;
+}
+
+message TodayStatsReq { int64 tenant_id = 1; }
+message TodayStatsVO {
+  int32 new_orders = 1;
+  int32 completed_orders = 2;
+  double total_hours = 3;
+  int32 qc_pass_count = 4;
+  int32 qc_fail_count = 5;
+}
+
+message OrderStatsReq { int64 tenant_id = 1; string date_from = 2; string date_to = 3; }
+message OrderStatsVO {
+  int32 total = 1;
+  int32 completed = 2;
+  int32 cancelled = 3;
+  int32 rework = 4;
+  map<int32, int32> by_status = 5;
+  map<int32, int32> by_type = 6;
+}
+
+message OrderTrendReq { int64 tenant_id = 1; int32 days = 2; }
+message TrendPoint { string date = 1; int32 count = 2; }
+message OrderTrendVO { repeated TrendPoint created = 1; repeated TrendPoint completed = 2; }
+
+// 产能
+message ProductionStatsReq { int64 tenant_id = 1; string month = 2; }
+message ProductionStatsVO {
+  double total_planned = 1;
+  double total_actual = 2;
+  double completion_rate = 3;
+  int32 total_orders = 4;
+  int32 completed_orders = 5;
+}
+
+message DeptProductionReq { int64 tenant_id = 1; string month = 2; int64 dept_id = 3; }
+message DeptProductionItem { string dept_name = 1; int32 order_count = 2; double total_hours = 3; double completion_rate = 4; }
+message DeptProductionVO { repeated DeptProductionItem items = 1; }
+
+// 绩效
+message EmployeePerformanceReq { int64 tenant_id = 1; string month = 2; int64 dept_id = 3; int32 page = 4; int32 page_size = 5; }
+message EmployeePerformanceItem {
+  int64 employee_id = 1;
+  string employee_name = 2;
+  string dept_name = 3;
+  int32 completed_orders = 4;
+  double total_hours = 5;
+  double avg_hours_per_order = 6;
+  int32 qc_pass_rate = 7;
+  double performance_score = 8;
+}
+message EmployeePerformanceVO { repeated EmployeePerformanceItem items = 1; int32 total = 2; }
+
+message DeptPerformanceReq { int64 tenant_id = 1; string month = 2; }
+message DeptPerformanceItem { string dept_name = 1; int32 order_count = 2; double completion_rate = 3; double avg_duration_hours = 4; }
+message DeptPerformanceVO { repeated DeptPerformanceItem items = 1; }
+
+// 工时
+message HoursSummaryReq { int64 tenant_id = 1; string month = 2; }
+message HoursSummaryVO {
+  double total_hours = 1;
+  int32 total_workers = 2;
+  double avg_hours_per_worker = 3;
+  double overtime_hours = 4;
+}
+
+message MonthlyHoursReq { int64 tenant_id = 1; string month = 2; }
+message MonthlyHoursItem { string dept_name = 1; double total_hours = 2; int32 worker_count = 3; double avg_hours = 4; }
+message MonthlyHoursVO { repeated MonthlyHoursItem items = 1; double grand_total = 2; }
+
+// 导出
+message ExportOrderReportReq { int64 tenant_id = 1; string date_from = 2; string date_to = 3; int32 status = 4; }
+message ExportOrderReportVO { string download_url = 1; }

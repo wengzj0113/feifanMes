@@ -1,0 +1,266 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "feifanMES/api/order/v1;v1";
+
+service OrderService {
+  // 工单管理
+  rpc CreateWorkOrder(CreateWorkOrderReq) returns (WorkOrderVO);
+  rpc UpdateWorkOrder(UpdateWorkOrderReq) returns (WorkOrderVO);
+  rpc GetWorkOrder(GetWorkOrderReq) returns (WorkOrderVO);
+  rpc ListWorkOrders(ListWorkOrdersReq) returns (ListWorkOrdersVO);
+  rpc DeleteWorkOrder(DeleteWorkOrderReq) returns (DeleteWorkOrderVO);
+  // 状态流转
+  rpc TransitionStatus(TransitionStatusReq) returns (TransitionStatusVO);
+  rpc BatchTransition(BatchTransitionReq) returns (BatchTransitionVO);
+  rpc GetStatusHistory(GetStatusHistoryReq) returns (StatusHistoryVO);
+  // 抢单池
+  rpc GetPoolOrders(GetPoolOrdersReq) returns (PoolOrdersVO);
+  rpc GrabOrder(GrabOrderReq) returns (GrabOrderVO);
+  rpc ReleaseOrder(ReleaseOrderReq) returns (ReleaseOrderVO);
+  // 报工
+  rpc ReportCompletion(ReportCompletionReq) returns (ReportCompletionVO);
+  rpc BatchReport(BatchReportReq) returns (BatchReportVO);
+  // 质检
+  rpc CreateInspection(CreateInspectionReq) returns (InspectionVO);
+  rpc ListInspections(ListInspectionsReq) returns (ListInspectionsVO);
+  rpc QCPass(QCPassReq) returns (QCPassVO);
+  rpc QCFail(QCFailReq) returns (QCFailVO);
+  rpc AdminReview(AdminReviewReq) returns (AdminReviewVO);
+  // 工时
+  rpc RecordHours(RecordHoursReq) returns (RecordHoursVO);
+  rpc GetOrderHours(GetOrderHoursReq) returns (OrderHoursVO);
+  rpc GetEmployeeHours(GetEmployeeHoursReq) returns (EmployeeHoursVO);
+}
+
+// 工单
+message WorkOrderVO {
+  int64 id = 1;
+  string order_no = 2;
+  int32 order_type = 3;
+  string title = 4;
+  string description = 5;
+  int32 status = 6;
+  int64 priority = 7;
+  int64 tenant_id = 8;
+  int64 dept_id = 9;
+  string dept_name = 10;
+  int64 material_id = 11;
+  string material_name = 12;
+  double quantity = 13;
+  string unit = 14;
+  int64 assignee_id = 15;
+  string assignee_name = 16;
+  int64 reviewer_id = 17;
+  string reviewer_name = 18;
+  string plan_start = 19;
+  string plan_end = 20;
+  string actual_start = 21;
+  string actual_end = 22;
+  int32 rework_count = 23;
+  int64 product_id = 24;
+  string product_name = 25;
+  int32 version = 26;
+  string created_at = 27;
+  string updated_at = 28;
+}
+
+message CreateWorkOrderReq {
+  int32 order_type = 1;
+  string title = 2;
+  string description = 3;
+  int64 priority = 4;
+  int64 tenant_id = 5;
+  int64 dept_id = 6;
+  int64 material_id = 7;
+  double quantity = 8;
+  string unit = 9;
+  int64 assignee_id = 10;
+  string plan_start = 11;
+  string plan_end = 12;
+  int64 product_id = 13;
+}
+
+message UpdateWorkOrderReq {
+  int64 id = 1;
+  string title = 2;
+  string description = 3;
+  int64 priority = 4;
+  string plan_start = 5;
+  string plan_end = 6;
+  int64 assignee_id = 7;
+  int32 version = 8;
+}
+
+message GetWorkOrderReq { int64 id = 1; }
+
+message WorkOrderFilter {
+  int32 status = 1;
+  int32 order_type = 2;
+  int64 dept_id = 3;
+  int64 assignee_id = 4;
+  string keyword = 5;
+  string date_from = 6;
+  string date_to = 7;
+}
+
+message ListWorkOrdersReq {
+  int32 page = 1;
+  int32 page_size = 2;
+  int64 tenant_id = 3;
+  WorkOrderFilter filter = 4;
+}
+
+message ListWorkOrdersVO {
+  repeated WorkOrderVO items = 1;
+  int32 total = 2;
+}
+
+message DeleteWorkOrderReq { int64 id = 1; }
+message DeleteWorkOrderVO {}
+
+// 状态流转
+message TransitionStatusReq {
+  int64 order_id = 1;
+  int32 target_status = 2;
+  int32 version = 3;
+  int64 operator_id = 4;
+  string remark = 5;
+}
+message TransitionStatusVO {}
+
+message BatchTransitionReq {
+  repeated int64 order_ids = 1;
+  int32 target_status = 2;
+  int64 operator_id = 3;
+  string remark = 4;
+}
+message BatchTransitionVO { int32 success_count = 1; int32 fail_count = 2; }
+
+message GetStatusHistoryReq { int64 order_id = 1; }
+message StatusLogItem {
+  int64 id = 1;
+  int32 from_status = 2;
+  int32 to_status = 3;
+  int64 operator_id = 4;
+  string operator_name = 5;
+  string source = 6;
+  string remark = 7;
+  string created_at = 8;
+}
+message StatusHistoryVO { repeated StatusLogItem items = 1; }
+
+// 抢单池
+message PoolOrderItem {
+  int64 order_id = 1;
+  string order_no = 2;
+  string title = 3;
+  int32 order_type = 4;
+  string dept_name = 5;
+  string material_name = 6;
+  double quantity = 7;
+  string unit = 8;
+  int64 priority = 9;
+  string published_at = 10;
+  bool is_grabable = 11;
+}
+
+message GetPoolOrdersReq {
+  int64 tenant_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  repeated int32 order_types = 4;
+}
+message PoolOrdersVO { repeated PoolOrderItem items = 1; int32 total = 2; }
+
+message GrabOrderReq {
+  int64 order_id = 1;
+  int64 user_id = 2;
+  int64 tenant_id = 3;
+}
+message GrabOrderVO {}
+
+message ReleaseOrderReq {
+  int64 order_id = 1;
+  int64 operator_id = 2;
+  int64 tenant_id = 3;
+  string source = 4;
+}
+message ReleaseOrderVO {}
+
+// 报工
+message ReportCompletionReq {
+  int64 order_id = 1;
+  double completed_qty = 2;
+  double scrap_qty = 3;
+  int64 operator_id = 4;
+  int64 tenant_id = 5;
+  string remark = 6;
+}
+message ReportCompletionVO {}
+
+message BatchReportReq {
+  repeated int64 order_ids = 1;
+  int64 operator_id = 2;
+  int64 tenant_id = 3;
+}
+message BatchReportVO {}
+
+// 质检
+message InspectionVO {
+  int64 id = 1;
+  int64 order_id = 2;
+  int32 inspection_type = 3;
+  int32 status = 4;
+  int32 result = 5;
+  string inspector_name = 6;
+  string remark = 7;
+  string created_at = 8;
+}
+
+message CreateInspectionReq {
+  int64 order_id = 1;
+  int32 inspection_type = 2;
+  int32 result = 3;
+  int64 inspector_id = 4;
+  int64 tenant_id = 5;
+  string remark = 6;
+}
+
+message ListInspectionsReq {
+  int64 order_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+message ListInspectionsVO { repeated InspectionVO items = 1; int32 total = 2; }
+
+message QCPassReq { int64 order_id = 1; int64 inspector_id = 2; int64 tenant_id = 3; string remark = 4; }
+message QCPassVO {}
+message QCFailReq { int64 order_id = 1; int64 inspector_id = 2; int64 tenant_id = 3; string remark = 4; }
+message QCFailVO {}
+message AdminReviewReq { int64 order_id = 1; int64 reviewer_id = 2; int64 tenant_id = 3; int32 decision = 4; string remark = 5; }
+message AdminReviewVO {}
+
+// 工时
+message RecordHoursReq {
+  int64 order_id = 1;
+  int64 employee_id = 2;
+  double hours = 3;
+  string work_date = 4;
+  int64 tenant_id = 5;
+  string remark = 6;
+}
+message RecordHoursVO {}
+
+message GetOrderHoursReq { int64 order_id = 1; }
+message OrderHourItem {
+  int64 employee_id = 1;
+  string employee_name = 2;
+  double total_hours = 3;
+  string work_date = 4;
+}
+message OrderHoursVO { repeated OrderHourItem items = 1; double grand_total = 2; }
+
+message GetEmployeeHoursReq { int64 employee_id = 1; int64 tenant_id = 2; string month = 3; }
+message EmployeeHoursVO { double total_hours = 1; int32 work_days = 2; }

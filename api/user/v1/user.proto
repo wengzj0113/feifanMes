@@ -1,0 +1,206 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "feifanMES/api/user/v1;v1";
+
+service UserService {
+  // 租户管理
+  rpc CreateTenant(CreateTenantReq) returns (TenantVO);
+  rpc UpdateTenant(UpdateTenantReq) returns (TenantVO);
+  rpc GetTenant(GetTenantReq) returns (TenantVO);
+  rpc ListTenants(ListTenantsReq) returns (ListTenantsVO);
+  // 用户管理
+  rpc CreateUser(CreateUserReq) returns (UserVO);
+  rpc UpdateUser(UpdateUserReq) returns (UserVO);
+  rpc GetUser(GetUserReq) returns (UserVO);
+  rpc ListUsers(ListUsersReq) returns (ListUsersVO);
+  rpc ResetPassword(ResetPasswordReq) returns (ResetPasswordVO);
+  // 角色权限
+  rpc CreateRole(CreateRoleReq) returns (RoleVO);
+  rpc UpdateRole(UpdateRoleReq) returns (RoleVO);
+  rpc ListRoles(ListRolesReq) returns (ListRolesVO);
+  rpc AssignRole(AssignRoleReq) returns (AssignRoleVO);
+  rpc RevokeRole(RevokeRoleReq) returns (RevokeRoleVO);
+  // 部门
+  rpc CreateDept(CreateDeptReq) returns (DeptVO);
+  rpc UpdateDept(UpdateDeptReq) returns (DeptVO);
+  rpc DeleteDept(DeleteDeptReq) returns (DeleteDeptVO);
+  rpc ListDepts(ListDeptsReq) returns (ListDeptsVO);
+  rpc GetDeptTree(GetDeptTreeReq) returns (DeptTreeVO);
+  // 技能
+  rpc CreateSkill(CreateSkillReq) returns (SkillVO);
+  rpc UpdateSkill(UpdateSkillReq) returns (SkillVO);
+  rpc ListSkills(ListSkillsReq) returns (ListSkillsVO);
+  rpc AssignSkill(AssignSkillReq) returns (AssignSkillVO);
+  rpc GetEmployeeSkills(GetEmployeeSkillsReq) returns (EmployeeSkillsVO);
+}
+
+// 租户
+message TenantVO {
+  int64 id = 1;
+  string tenant_code = 2;
+  string tenant_name = 3;
+  string contact = 4;
+  string phone = 5;
+  int32 status = 6;
+  string created_at = 7;
+}
+
+message CreateTenantReq {
+  string tenant_code = 1;
+  string tenant_name = 2;
+  string contact = 3;
+  string phone = 4;
+}
+
+message UpdateTenantReq {
+  int64 id = 1;
+  string tenant_name = 2;
+  string contact = 3;
+  string phone = 4;
+}
+
+message GetTenantReq { int64 id = 1; }
+message ListTenantsReq { int32 page = 1; int32 page_size = 2; }
+message ListTenantsVO { repeated TenantVO items = 1; int32 total = 2; }
+
+// 用户
+message UserVO {
+  int64 id = 1;
+  string username = 2;
+  string nickname = 3;
+  string phone = 4;
+  string email = 5;
+  int32 status = 6;
+  int64 dept_id = 7;
+  string dept_name = 8;
+  repeated string roles = 9;
+  string created_at = 10;
+}
+
+message CreateUserReq {
+  int64 tenant_id = 1;
+  string username = 2;
+  string password = 3;
+  string nickname = 4;
+  string phone = 5;
+  string email = 6;
+  int64 dept_id = 7;
+}
+
+message UpdateUserReq {
+  int64 id = 1;
+  string nickname = 2;
+  string phone = 3;
+  string email = 4;
+  int64 dept_id = 5;
+  int32 status = 6;
+}
+
+message GetUserReq { int64 id = 1; }
+message ListUsersReq { int32 page = 1; int32 page_size = 2; int64 tenant_id = 3; int64 dept_id = 4; }
+message ListUsersVO { repeated UserVO items = 1; int32 total = 2; }
+message ResetPasswordReq { int64 user_id = 1; string new_password = 2; }
+message ResetPasswordVO {}
+
+// 角色
+message RoleVO {
+  int64 id = 1;
+  string role_code = 2;
+  string role_name = 3;
+  string description = 4;
+  repeated string permissions = 5;
+  int32 status = 6;
+}
+
+message CreateRoleReq {
+  int64 tenant_id = 1;
+  string role_code = 2;
+  string role_name = 3;
+  string description = 4;
+  repeated string permissions = 5;
+}
+
+message UpdateRoleReq {
+  int64 id = 1;
+  string role_name = 2;
+  string description = 3;
+  repeated string permissions = 4;
+  int32 status = 5;
+}
+
+message ListRolesReq { int32 page = 1; int32 page_size = 2; int64 tenant_id = 3; }
+message ListRolesVO { repeated RoleVO items = 1; int32 total = 2; }
+message AssignRoleReq { int64 user_id = 1; string role_code = 2; int64 tenant_id = 3; }
+message AssignRoleVO {}
+message RevokeRoleReq { int64 user_id = 1; string role_code = 2; int64 tenant_id = 3; }
+message RevokeRoleVO {}
+
+// 部门
+message DeptVO {
+  int64 id = 1;
+  string dept_name = 2;
+  int64 parent_id = 3;
+  string parent_name = 4;
+  int32 dept_level = 5;
+  int32 sort_order = 6;
+  int32 status = 7;
+}
+
+message DeptTreeNode {
+  DeptVO dept = 1;
+  repeated DeptTreeNode children = 2;
+}
+
+message CreateDeptReq {
+  int64 tenant_id = 1;
+  string dept_name = 2;
+  int64 parent_id = 3;
+  int32 sort_order = 4;
+}
+
+message UpdateDeptReq {
+  int64 id = 1;
+  string dept_name = 2;
+  int64 parent_id = 3;
+  int32 sort_order = 4;
+  int32 status = 5;
+}
+
+message DeleteDeptReq { int64 id = 1; }
+message DeleteDeptVO {}
+message ListDeptsReq { int32 page = 1; int32 page_size = 2; int64 tenant_id = 3; }
+message ListDeptsVO { repeated DeptVO items = 1; int32 total = 2; }
+message GetDeptTreeReq { int64 tenant_id = 1; }
+message DeptTreeVO { repeated DeptTreeNode items = 1; }
+
+// 技能
+message SkillVO {
+  int64 id = 1;
+  string skill_code = 2;
+  string skill_name = 3;
+  string category = 4;
+  int32 status = 5;
+}
+
+message CreateSkillReq {
+  int64 tenant_id = 1;
+  string skill_code = 2;
+  string skill_name = 3;
+  string category = 4;
+}
+
+message UpdateSkillReq {
+  int64 id = 1;
+  string skill_name = 2;
+  string category = 3;
+  int32 status = 4;
+}
+
+message ListSkillsReq { int32 page = 1; int32 page_size = 2; int64 tenant_id = 3; string category = 4; }
+message ListSkillsVO { repeated SkillVO items = 1; int32 total = 2; }
+message AssignSkillReq { int64 employee_id = 1; string skill_code = 2; int64 tenant_id = 3; string level = 4; }
+message AssignSkillVO {}
+message GetEmployeeSkillsReq { int64 employee_id = 1; }
+message EmployeeSkillsVO { repeated SkillVO skills = 1; }

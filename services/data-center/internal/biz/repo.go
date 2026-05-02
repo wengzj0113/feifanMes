@@ -25,6 +25,21 @@ type StatsRepo interface {
 	ExportOrderReport(ctx context.Context, tenantId int64, dateFrom, dateTo string, status int32) (string, error)
 }
 
+// BOMRepo defines repository for Bill of Materials.
+type BOMRepo interface {
+	Create(ctx context.Context, b *BOM) error
+	GetByProductID(ctx context.Context, tenantID, productID int64) ([]*BOM, error)
+	List(ctx context.Context, tenantID int64, page, pageSize int32) ([]*BOM, int32, error)
+}
+
+// RoutingRepo defines repository for manufacturing routing.
+type RoutingRepo interface {
+	Create(ctx context.Context, r *Routing) error
+	GetByProductID(ctx context.Context, tenantID, productID int64) ([]*Routing, error)
+	List(ctx context.Context, tenantID int64, page, pageSize int32) ([]*Routing, int32, error)
+}
+
+
 // MaterialRepo defines the repository interface for materials.
 type MaterialRepo interface {
 	List(ctx context.Context, tenantID int64, keyword string, page, pageSize int32) ([]*Material, int32, error)

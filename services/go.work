@@ -1,0 +1,9 @@
+go 1.22
+
+use (
+	./api-gateway
+	./user-center
+	./order-center
+	./notification-center
+	./data-center
+)

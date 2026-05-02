@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package gateway.v1;
+
+option go_package = "feifanMES/api/gateway/v1;v1";
+
+// 认证服务
+service AuthService {
+  rpc Login(LoginReq) returns (LoginVO);
+  rpc Refresh(RefreshReq) returns (LoginVO);
+  rpc Logout(LogoutReq) returns (LogoutVO);
+  rpc Me(MeReq) returns (UserVO);
+}
+
+message LoginReq {
+  string username = 1;
+  string password = 2;
+  string tenant_code = 3;
+}
+
+message LoginVO {
+  string token = 1;
+  string refresh_token = 2;
+  int64 expires_in = 3;
+}
+
+message RefreshReq {
+  string refresh_token = 1;
+}
+
+message LogoutReq {}
+
+message LogoutVO {}
+
+message MeReq {}
+
+message UserVO {
+  int64 user_id = 1;
+  string username = 2;
+  string nickname = 3;
+  string avatar = 4;
+  int64 tenant_id = 5;
+  string tenant_code = 6;
+  repeated string roles = 7;
+  repeated string permissions = 8;
+}

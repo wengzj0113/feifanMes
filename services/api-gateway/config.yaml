@@ -1,0 +1,20 @@
+server:
+  http:
+    addr: 0.0.0.0:8000
+  grpc:
+    addr: 0.0.0.0:9000
+data:
+  database:
+    driver: mysql
+    source: root:root123@tcp(127.0.0.1:3306)/feifan_mes?charset=utf8mb4&parseTime=True&loc=Local
+  redis:
+    addr: localhost:6379
+    password: ""
+    db: 0
+jwt:
+  secret: "your-jwt-secret-key-change-in-production"
+  access_token_ttl: 7200
+  refresh_token_ttl: 604800
+rate_limit:
+  requests_per_second: 100
+  burst: 200

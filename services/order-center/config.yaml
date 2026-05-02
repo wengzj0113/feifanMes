@@ -1,0 +1,16 @@
+server:
+  http:
+    addr: 0.0.0.0:8002
+  grpc:
+    addr: 0.0.0.0:9002
+database:
+  driver: mysql
+  source: root:root123@tcp(127.0.0.1:3306)/feifan_mes?charset=utf8mb4&parseTime=True&loc=Local
+redis:
+  addr: localhost:6379
+  password: ""
+  db: 0
+outbox:
+  poll_interval_sec: 5
+  batch_size: 100
+  stream_name: "work_order_events"

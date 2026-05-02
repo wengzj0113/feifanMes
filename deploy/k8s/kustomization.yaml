@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: feifan-mes
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - secrets.yaml
+  - mysql/service.yaml
+  - mysql/statefulset.yaml
+  - redis/service.yaml
+  - redis/statefulset.yaml
+  - api-gateway/service.yaml
+  - api-gateway/deployment.yaml
+  - user-center/service.yaml
+  - user-center/deployment.yaml
+  - order-center/service.yaml
+  - order-center/deployment.yaml
+  - notification-center/service.yaml
+  - notification-center/deployment.yaml
+  - data-center/service.yaml
+  - data-center/deployment.yaml
+  - ingress.yaml
+  - hpa.yaml
+  - pvc.yaml
