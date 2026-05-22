@@ -43,7 +43,7 @@ func (s *SkillService) Create(ctx http.Context) error {
 	}
 
 	if err := s.uc.Create(ctx, skill); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, skill)
@@ -80,7 +80,7 @@ func (s *SkillService) Update(ctx http.Context) error {
 	}
 
 	if err := s.uc.Update(ctx, skill); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -107,7 +107,7 @@ func (s *SkillService) Get(ctx http.Context) error {
 	}
 	skill, err := s.uc.Get(ctx, tenantId, skillCode[0])
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, skill)
@@ -133,7 +133,7 @@ func (s *SkillService) List(ctx http.Context) error {
 
 	skills, total, err := s.uc.List(ctx, tenantId, category, page, pageSize)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -160,7 +160,7 @@ func (s *SkillService) AssignSkill(ctx http.Context) error {
 	}
 
 	if err := s.uc.AssignSkill(ctx, req.EmployeeId, req.SkillCode, req.TenantId, req.Level); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -182,7 +182,7 @@ func (s *SkillService) GetEmployeeSkills(ctx http.Context) error {
 
 	skills, err := s.uc.FindEmployeeSkills(ctx, employeeId)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

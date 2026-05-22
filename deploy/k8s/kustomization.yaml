@@ -20,6 +20,8 @@ resources:
   - notification-center/deployment.yaml
   - data-center/service.yaml
   - data-center/deployment.yaml
+  - process-engine/service.yaml
+  - process-engine/deployment.yaml
   - ingress.yaml
   - hpa.yaml
   - pvc.yaml

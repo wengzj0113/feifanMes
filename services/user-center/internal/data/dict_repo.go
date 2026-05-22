@@ -26,7 +26,10 @@ func NewDictRepo(data *Data, logger log.Logger) biz.DictRepo {
 // ---------- Dictionary CRUD ----------
 
 func (r *dictRepo) CreateDict(ctx context.Context, d *biz.Dictionary) error {
-	return r.data.DB.WithContext(ctx).Create(d).Error
+	return wrapDuplicateError(
+		r.data.DB.WithContext(ctx).Create(d).Error,
+		biz.ErrDictCodeExists,
+	)
 }
 
 func (r *dictRepo) UpdateDict(ctx context.Context, d *biz.Dictionary) error {

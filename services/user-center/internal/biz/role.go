@@ -98,6 +98,14 @@ func (uc *RoleUseCase) Get(ctx context.Context, tenantId int64, roleCode string)
 	return uc.repo.FindByCode(ctx, tenantId, roleCode)
 }
 
+// Delete soft-deletes a role by ID.
+func (uc *RoleUseCase) Delete(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return ErrRoleIDReq
+	}
+	return uc.repo.Delete(ctx, id)
+}
+
 // List retrieves a paginated list of roles for a tenant.
 func (uc *RoleUseCase) List(ctx context.Context, tenantId int64, page, pageSize int32) ([]*Role, int32, error) {
 	if page <= 0 {

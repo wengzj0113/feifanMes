@@ -15,15 +15,17 @@ type WorkOrderService struct {
 	grabSvc   *biz.GrabUsecase
 	poolSvc   *biz.PoolUsecase
 	reportSvc *biz.ReportUsecase
+	hoursSvc  *biz.HoursUsecase
 }
 
 // NewWorkOrderService creates a new HTTP WorkOrderService.
-func NewWorkOrderService(orderSvc *biz.WorkOrderService, grabSvc *biz.GrabUsecase, poolSvc *biz.PoolUsecase, reportSvc *biz.ReportUsecase) *WorkOrderService {
+func NewWorkOrderService(orderSvc *biz.WorkOrderService, grabSvc *biz.GrabUsecase, poolSvc *biz.PoolUsecase, reportSvc *biz.ReportUsecase, hoursSvc *biz.HoursUsecase) *WorkOrderService {
 	return &WorkOrderService{
 		orderSvc:  orderSvc,
 		grabSvc:   grabSvc,
 		poolSvc:   poolSvc,
 		reportSvc: reportSvc,
+		hoursSvc:  hoursSvc,
 	}
 }
 
@@ -190,7 +192,7 @@ func (s *WorkOrderService) HandleList(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]interface{}{
+	writeResult(w, 0, map[string]interface{}{
 		"data":  orders,
 		"total": total,
 		"page":  page,
@@ -406,12 +408,10 @@ func (s *WorkOrderService) HandleRework(w http.ResponseWriter, r *http.Request) 
 // HandleSimpleReport handles POST /api/v1/order/orders/report with orderId in body
 func (s *WorkOrderService) HandleSimpleReport(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		OrderID      int64  `json:"order_id"`
-		OperatorID   int64  `json:"operator_id"`
-		TenantID     int64  `json:"tenant_id"`
-		CompletedQty int    `json:"completed_qty"`
-		ScrapQty     int    `json:"scrap_qty"`
-		Remark       string `json:"remark"`
+		OrderID      int64 `json:"order_id"`
+		OperatorID   int64 `json:"operator_id"`
+		TenantID     int64 `json:"tenant_id"`
+		CompletedQty int   `json:"completed_qty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
@@ -429,11 +429,35 @@ func (s *WorkOrderService) HandleSimpleReport(w http.ResponseWriter, r *http.Req
 	writeJSON(w, http.StatusOK, map[string]string{"message": "completed"})
 }
 
-// HandleBatchReport handles POST /api/v1/order/orders/report/batch
+// HandleDelete handles DELETE /api/v1/order/orders/{id} — soft-cancel via state machine.
+func (s *WorkOrderService) HandleDelete(w http.ResponseWriter, r *http.Request) {
+	idStr := strings.TrimPrefix(r.URL.Path, orderPathPrefix)
+	id, err := strconv.ParseInt(strings.TrimSuffix(idStr, "/"), 10, 64)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid order id"})
+		return
+	}
+
+	order, err := s.orderSvc.Get(r.Context(), id)
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "order not found"})
+		return
+	}
+
+	if err := s.orderSvc.Transition(r.Context(), id, 0, order.TenantID, biz.StatusCancelled, "admin delete"); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "deleted"})
+}
+
+// HandleBatchReport handles POST /api/v1/order/orders/report/batch — record hours for multiple items.
 func (s *WorkOrderService) HandleBatchReport(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		OrderID int64 `json:"order_id"`
-		Items   []struct {
+		OrderID    int64 `json:"order_id"`
+		OperatorID int64 `json:"operator_id"`
+		TenantID   int64 `json:"tenant_id"`
+		Items      []struct {
 			Date   string  `json:"date"`
 			Hours  float64 `json:"hours"`
 			Remark string  `json:"remark"`
@@ -444,7 +468,37 @@ func (s *WorkOrderService) HandleBatchReport(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	writeJSON(w, http.StatusOK, map[string]string{"message": "batch not yet implemented"})
+	if req.OrderID == 0 || req.OperatorID == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "order_id and operator_id are required"})
+		return
+	}
+
+	var recorded int
+	for _, item := range req.Items {
+		if item.Hours <= 0 {
+			continue
+		}
+		h := &biz.WorkHours{
+			EmployeeID:  req.OperatorID,
+			WorkOrderID: req.OrderID,
+			ActualHours: item.Hours,
+			Remark:      item.Remark,
+			Source:      "batch_report",
+		}
+		if len(item.Date) >= 7 {
+			h.YearMonth = item.Date[:7]
+		}
+		if err := s.hoursSvc.Record(r.Context(), h); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
+		}
+		recorded++
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"message":  "batch recorded",
+		"recorded": recorded,
+	})
 }
 
 // HandleStatusLogs handles GET /api/v1/order/orders/{id}/status-logs

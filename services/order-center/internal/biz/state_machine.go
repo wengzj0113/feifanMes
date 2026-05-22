@@ -76,6 +76,7 @@ type Context struct {
 // StatusLog records a work order status change.
 type StatusLog struct {
 	ID          int64       `json:"id"`
+	TenantID    int64       `json:"tenant_id"`
 	WorkOrderID int64       `json:"work_order_id"`
 	FromStatus  OrderStatus `json:"from_status"`
 	ToStatus    OrderStatus `json:"to_status"`
@@ -257,6 +258,7 @@ func (sm *StateMachine) Execute(ctx context.Context, c *Context, targetStatus Or
 
 	// Insert status log.
 	statusLog := &StatusLog{
+		TenantID:    c.TenantID,
 		WorkOrderID: c.Order.ID,
 		FromStatus:  fromStatus,
 		ToStatus:    targetStatus,

@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Page, 
-  NavBar, 
-  Button, 
-  Space, 
-  Tag, 
-  ProgressBar, 
+import {
+  NavBar,
+  Button,
+  Space,
+  Tag,
+  ProgressBar,
   Toast,
-  Result 
+  Result,
 } from 'antd-mobile';
 import { CheckCircleOutline, CloseCircleOutline, SoundOutline } from 'antd-mobile-icons';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -128,11 +127,16 @@ const InspectionJudge: React.FC = () => {
   };
 
   if (!order) {
-    return <Page><NavBar>加载中...</NavBar><Result status="waiting" title="加载工单信息" /></Page>;
+    return (
+      <div style={{ minHeight: '100vh', background: '#fff' }}>
+        <NavBar>加载中...</NavBar>
+        <Result status="waiting" title="加载工单信息" />
+      </div>
+    );
   }
 
   return (
-    <Page>
+    <div style={{ minHeight: '100vh', background: '#fff' }}>
       <NavBar 
         onBack={() => navigate(-1)}
         right={<Button color="primary" onClick={handleScan} loading={isScanning}>扫码</Button>}
@@ -180,6 +184,7 @@ const InspectionJudge: React.FC = () => {
                 <Button 
                   color="success" 
                   size="small"
+                  data-testid={`qc-pass-${item.id}`}
                   onClick={() => handleItemResult(item.id, 'pass')}
                 >
                   <CheckCircleOutline /> 合格
@@ -187,6 +192,7 @@ const InspectionJudge: React.FC = () => {
                 <Button 
                   color="danger" 
                   size="small"
+                  data-testid={`qc-fail-${item.id}`}
                   onClick={() => handleItemResult(item.id, 'fail')}
                 >
                   <CloseCircleOutline /> 不合格
@@ -262,7 +268,7 @@ const InspectionJudge: React.FC = () => {
           100% { transform: scale(1); }
         }
       `}</style>
-    </Page>
+    </div>
   );
 };
 

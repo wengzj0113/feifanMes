@@ -39,6 +39,10 @@ type WorkOrder struct {
 	TotalPauseSeconds int        `json:"total_pause_seconds"`
 	CreatedBy         int64       `json:"created_by"`
 	Version           int32       `json:"version"`
+	RouteBatchID      string      `json:"route_batch_id"`
+	RouteID           int64       `json:"route_id"`
+	RouteStepSeq      int         `json:"route_step_seq"`
+	MachineUnitIndex  *int        `json:"machine_unit_index"`
 	CreatedAt         time.Time   `json:"created_at"`
 	UpdatedAt         time.Time   `json:"updated_at"`
 }

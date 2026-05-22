@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"feifanMES/services/order-center/internal/biz"
@@ -82,8 +83,49 @@ func (r *inspectionRepo) Create(ctx context.Context, i *biz.Inspection) error {
 	return r.data.DB(ctx).Create(m).Error
 }
 
+func (r *inspectionRepo) FindByID(ctx context.Context, id int64) (*biz.Inspection, error) {
+	var m inspectionModel
+	if err := r.data.DB(ctx).Where("id = ?", id).First(&m).Error; err != nil {
+		return nil, fmt.Errorf("find inspection %d: %w", id, err)
+	}
+	return toBizInspection(&m), nil
+}
+
 func (r *inspectionRepo) ListByOrderID(ctx context.Context, orderID int64, page, pageSize int32) ([]*biz.Inspection, int32, error) {
 	query := r.data.DB(ctx).Model(&inspectionModel{}).Where("work_order_id = ?", orderID)
+
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, fmt.Errorf("count inspections: %w", err)
+	}
+
+	offset := int((page - 1) * pageSize)
+	var models []inspectionModel
+	if err := query.Order("created_at DESC").Offset(offset).Limit(int(pageSize)).Find(&models).Error; err != nil {
+		return nil, 0, fmt.Errorf("list inspections: %w", err)
+	}
+
+	inspections := make([]*biz.Inspection, 0, len(models))
+	for i := range models {
+		inspections = append(inspections, toBizInspection(&models[i]))
+	}
+	return inspections, int32(total), nil
+}
+
+func (r *inspectionRepo) List(ctx context.Context, tenantID int64, page, pageSize int32, status string) ([]*biz.Inspection, int32, error) {
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 {
+		pageSize = 20
+	}
+
+	query := r.data.DB(ctx).Model(&inspectionModel{}).Where("tenant_id = ?", tenantID)
+
+	if status != "" {
+		ids := strings.Split(status, ",")
+		query = query.Where("status IN ?", ids)
+	}
 
 	var total int64
 	if err := query.Count(&total).Error; err != nil {

@@ -15,6 +15,7 @@ import (
 // statusLogModel is the GORM model for the work_order_status_log table.
 type statusLogModel struct {
 	ID          int64     `gorm:"column:id;primaryKey;autoIncrement"`
+	TenantID    int64     `gorm:"column:tenant_id;type:bigint;not null;index:idx_order"`
 	WorkOrderID int64     `gorm:"column:work_order_id;type:bigint;not null;index:idx_order"`
 	FromStatus  int8      `gorm:"column:from_status;type:tinyint;not null"`
 	ToStatus    int8      `gorm:"column:to_status;type:tinyint;not null"`
@@ -30,6 +31,7 @@ func (statusLogModel) TableName() string {
 func toStatusLogModel(l *biz.StatusLog) *statusLogModel {
 	return &statusLogModel{
 		ID:          l.ID,
+		TenantID:    l.TenantID,
 		WorkOrderID: l.WorkOrderID,
 		FromStatus:  int8(l.FromStatus),
 		ToStatus:    int8(l.ToStatus),
@@ -42,6 +44,7 @@ func toStatusLogModel(l *biz.StatusLog) *statusLogModel {
 func toBizStatusLog(m *statusLogModel) *biz.StatusLog {
 	return &biz.StatusLog{
 		ID:          m.ID,
+		TenantID:    m.TenantID,
 		WorkOrderID: m.WorkOrderID,
 		FromStatus:  biz.OrderStatus(m.FromStatus),
 		ToStatus:    biz.OrderStatus(m.ToStatus),

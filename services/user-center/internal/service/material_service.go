@@ -71,7 +71,7 @@ func (s *MaterialService) Create(ctx http.Context) error {
 	}
 
 	if err := s.uc.Create(ctx, m); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, m)
@@ -136,7 +136,7 @@ func (s *MaterialService) Update(ctx http.Context) error {
 	}
 
 	if err := s.uc.Update(ctx, m); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -158,7 +158,7 @@ func (s *MaterialService) Get(ctx http.Context) error {
 
 	m, err := s.uc.Get(ctx, id)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, m)
@@ -183,7 +183,7 @@ func (s *MaterialService) GetByCode(ctx http.Context) error {
 
 	m, err := s.uc.GetByCode(ctx, tenantId, code[0])
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, m)
@@ -201,7 +201,7 @@ func (s *MaterialService) Delete(ctx http.Context) error {
 	}
 
 	if err := s.uc.Delete(ctx, id); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -231,7 +231,7 @@ func (s *MaterialService) List(ctx http.Context) error {
 
 	materials, total, err := s.uc.List(ctx, tenantId, keyword, category, page, pageSize)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

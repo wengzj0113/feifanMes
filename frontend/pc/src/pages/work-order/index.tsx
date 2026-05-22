@@ -46,8 +46,8 @@ const WorkOrderListPage: React.FC = () => {
       if (filters.orderType) params.orderType = filters.orderType;
       if (filters.keyword) params.keyword = filters.keyword;
       if (filters.dateRange.length === 2) {
-        params.startDate = filters.dateRange[0];
-        params.endDate = filters.dateRange[1];
+        params.date_from = filters.dateRange[0];
+        params.date_to = filters.dateRange[1];
       }
       const result = await workOrderApi.list(params);
       setData(result.data?.data ?? []);

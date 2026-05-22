@@ -81,8 +81,9 @@ const TemplatePage: React.FC = () => {
       }
       setModalOpen(false);
       fetchData();
-    } catch {
-      message.error(editingTemplate ? '更新失败' : '创建失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || (editingTemplate ? '更新失败' : '创建失败'));
     } finally {
       setSubmitting(false);
     }
@@ -93,8 +94,9 @@ const TemplatePage: React.FC = () => {
       await notificationApi.deleteTemplate(id);
       message.success('删除成功');
       fetchData();
-    } catch {
-      message.error('删除失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '删除失败');
     }
   };
 

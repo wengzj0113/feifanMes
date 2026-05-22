@@ -7,7 +7,8 @@ import (
 
 // Common business errors.
 var (
-	ErrInvalidInput = errors.New("invalid input")
+	ErrInvalidInput    = errors.New("invalid input")
+	ErrInvalidTenantID = errors.New("invalid tenant_id")
 )
 
 // StatsRepo defines the repository interface for data center statistics.
@@ -50,14 +51,23 @@ type MaterialRepo interface {
 
 // DashboardSummary represents the aggregate data shown on the main dashboard.
 type DashboardSummary struct {
-	TotalOrders      int32
-	PendingOrders    int32
-	InProgressOrders int32
-	TodayCompleted   int32
-	TodayOutput      float64
-	PoolCount        int32
-	OverdueCount     int32
-	MonthlyHours     float64
+	TodayOrders      int32 `json:"todayOrders"`
+	InProgressOrders int32 `json:"inProgress"`
+	TodayCompleted   int32 `json:"todayCompleted"`
+	PendingQC        int32 `json:"pendingQC"`
+	PendingReport    int32 `json:"pendingReport"`
+	PoolCount        int32 `json:"poolCount"`
+	OverdueCount     int32 `json:"overdue"`
+	Status1          int32 `json:"status_1"`
+	Status2          int32 `json:"status_2"`
+	Status3          int32 `json:"status_3"`
+	Status4          int32 `json:"status_4"`
+	Status5          int32 `json:"status_5"`
+	Status6          int32 `json:"status_6"`
+	Status7          int32 `json:"status_7"`
+	Status8          int32 `json:"status_8"`
+	Status9          int32 `json:"status_9"`
+	Status10         int32 `json:"status_10"`
 }
 
 // TodayStats represents statistics for the current day.

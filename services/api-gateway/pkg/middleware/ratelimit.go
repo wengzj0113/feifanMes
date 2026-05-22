@@ -29,9 +29,21 @@ func NewRateLimiter(requestsPerSecond, burst int, rdb *redis.Client) *RateLimite
 	}
 }
 
-// HTTPRateLimit wraps an http.Handler with rate limiting (pass-through for HTTP mux usage).
+// HTTPRateLimit wraps an http.Handler with rate limiting using local token bucket + Redis sliding window.
 func (rl *RateLimiter) HTTPRateLimit(handler http.Handler) http.Handler {
-	return handler
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !rl.localLim.Allow() {
+			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			return
+		}
+		key := "rl:" + r.RemoteAddr
+		allowed, err := rl.redisAllow(r.Context(), key)
+		if err == nil && !allowed {
+			http.Error(w, "rate limit exceeded", http.StatusTooManyRequests)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	})
 }
 
 // HTTPHandlerFunc is like HTTPRateLimit but for http.HandlerFunc.

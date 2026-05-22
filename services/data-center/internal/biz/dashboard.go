@@ -2,7 +2,6 @@ package biz
 
 import (
 	"context"
-	"fmt"
 )
 
 // DashboardService handles dashboard summary business logic.
@@ -18,7 +17,7 @@ func NewDashboardService(repo StatsRepo) *DashboardService {
 // GetDashboardSummary retrieves the aggregated dashboard summary for a tenant.
 func (s *DashboardService) GetDashboardSummary(ctx context.Context, tenantId int64) (*DashboardSummary, error) {
 	if tenantId <= 0 {
-		return nil, fmt.Errorf("invalid tenant_id")
+		return nil, ErrInvalidTenantID
 	}
 	return s.repo.GetDashboardSummary(ctx, tenantId)
 }
@@ -26,7 +25,7 @@ func (s *DashboardService) GetDashboardSummary(ctx context.Context, tenantId int
 // GetTodayStats retrieves today's statistics for a tenant.
 func (s *DashboardService) GetTodayStats(ctx context.Context, tenantId int64) (*TodayStats, error) {
 	if tenantId <= 0 {
-		return nil, fmt.Errorf("invalid tenant_id")
+		return nil, ErrInvalidTenantID
 	}
 	return s.repo.GetTodayStats(ctx, tenantId)
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AxiosError } from 'axios';
 import {
   Card, Form, Input, Select, InputNumber, DatePicker, Button, Space, message, Spin, TreeSelect,
 } from 'antd';
@@ -20,6 +21,7 @@ const WorkOrderCreatePage: React.FC = () => {
   const [materialSearch, setMaterialSearch] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
     const fetchFormData = async () => {
       setLoading(true);
       try {
@@ -27,15 +29,29 @@ const WorkOrderCreatePage: React.FC = () => {
           departmentApi.tree(),
           materialApi.list({ pageSize: 200 }),
         ]);
-        setDeptTree(depts.data ?? []);
-        setMaterials(mats.data?.data ?? []);
-      } catch {
-        message.error('加载表单数据失败');
+        if (!cancelled) {
+          setDeptTree(depts ?? []);
+          setMaterials(mats.data ?? []);
+        }
+      } catch (err: unknown) {
+        if (cancelled) return;
+        const status = err instanceof AxiosError ? err.response?.status : undefined;
+        const is502 = status === 502;
+        message.error({
+          key: 'wo-create-form-load',
+          content: is502
+            ? '加载表单数据失败：网关无法连接用户中心或数据中心。请确认 user-center 已监听 :8001、data-center 已监听 :8004，且 :8001 未被其他软件占用。'
+            : '加载表单数据失败，请检查网络或稍后重试。',
+          duration: is502 ? 10 : 4,
+        });
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchFormData();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleSubmit = async (values: Record<string, unknown>) => {
@@ -87,15 +103,14 @@ const buildTreeData = (depts: Department[]): any[] => {
           onFinish={handleSubmit}
           initialValues={{
             orderType: 1,
-            priority: 1,
-            status: 1,
+            priority: 3,
             quantity: 1,
             unit: '个',
           }}
           style={{ maxWidth: 800 }}
         >
           <Form.Item name="title" label="工单标题" rules={[{ required: true, message: '请输入工单标题' }]}>
-            <Input placeholder="输入工单标题" />
+            <Input placeholder="输入工单标题" data-testid="wo-create-input-title" />
           </Form.Item>
           <Form.Item name="description" label="工单描述">
             <TextArea rows={4} placeholder="输入工单描述" />
@@ -106,9 +121,9 @@ const buildTreeData = (depts: Department[]): any[] => {
           <Form.Item name="priority" label="优先级" rules={[{ required: true }]}>
             <Select
               options={[
-                { value: 1, label: '普通' },
-                { value: 2, label: '紧急' },
-                { value: 3, label: '特急' },
+                { value: 3, label: '普通' },
+                { value: 8, label: '紧急' },
+                { value: 9, label: '特急' },
               ]}
             />
           </Form.Item>
@@ -153,16 +168,16 @@ const buildTreeData = (depts: Department[]): any[] => {
             </Form.Item>
           </Space>
           <Space size={16}>
-            <Form.Item name="planStart" label="计划开始时间">
+            <Form.Item name="planStart" label="计划开始时间" rules={[{ required: true, message: '请选择计划开始时间' }]}>
               <DatePicker showTime />
             </Form.Item>
-            <Form.Item name="planEnd" label="计划结束时间">
+            <Form.Item name="planEnd" label="计划结束时间" rules={[{ required: true, message: '请选择计划结束时间' }]}>
               <DatePicker showTime />
             </Form.Item>
           </Space>
           <Form.Item>
             <Space>
-              <Button type="primary" htmlType="submit" loading={submitting}>
+              <Button type="primary" htmlType="submit" loading={submitting} data-testid="wo-create-submit">
                 创建工单
               </Button>
               <Button onClick={() => navigate('/work-orders')}>取消</Button>

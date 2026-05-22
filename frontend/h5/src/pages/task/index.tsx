@@ -27,7 +27,7 @@ const TaskPage: React.FC = () => {
       const res = await taskApi.list(params);
       setOrders(res.items || []);
     } catch {
-      console.warn('[task] fetch failed');
+      // fetch failed
     } finally {
       setLoading(false);
     }

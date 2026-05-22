@@ -24,7 +24,10 @@ func NewTenantRepo(data *Data, logger log.Logger) biz.TenantRepo {
 }
 
 func (r *tenantRepo) Create(ctx context.Context, t *biz.Tenant) error {
-	return r.data.DB.WithContext(ctx).Create(t).Error
+	return wrapDuplicateError(
+		r.data.DB.WithContext(ctx).Create(t).Error,
+		biz.ErrTenantCodeExists,
+	)
 }
 
 func (r *tenantRepo) Update(ctx context.Context, t *biz.Tenant) error {

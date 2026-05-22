@@ -45,7 +45,7 @@ func (s *RoleService) Create(ctx http.Context) error {
 	}
 
 	if err := s.uc.Create(ctx, r); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, r)
@@ -84,7 +84,7 @@ func (s *RoleService) Update(ctx http.Context) error {
 	}
 
 	if err := s.uc.Update(ctx, r); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -111,10 +111,31 @@ func (s *RoleService) Get(ctx http.Context) error {
 	}
 	r, err := s.uc.Get(ctx, tenantId, roleCode[0])
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, r)
+}
+
+// Delete handles DELETE /api/v1/roles/:id
+func (s *RoleService) Delete(ctx http.Context) error {
+	idStr := ctx.Vars()["id"]
+	if len(idStr) == 0 {
+		return fmt.Errorf("missing id")
+	}
+	id, err := strconv.ParseInt(idStr[0], 10, 64)
+	if err != nil {
+		return err
+	}
+
+	if err := s.uc.Delete(ctx, id); err != nil {
+		return toHTTPError(err)
+	}
+
+	return ctx.Result(200, map[string]interface{}{
+		"success": true,
+		"message": "role deleted successfully",
+	})
 }
 
 // List handles GET /api/v1/roles
@@ -136,7 +157,7 @@ func (s *RoleService) List(ctx http.Context) error {
 
 	roles, total, err := s.uc.List(ctx, tenantId, page, pageSize)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -162,7 +183,7 @@ func (s *RoleService) AssignRole(ctx http.Context) error {
 	}
 
 	if err := s.uc.AssignRole(ctx, req.UserId, req.RoleCode, req.TenantId); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -179,7 +200,7 @@ func (s *RoleService) RevokeRole(ctx http.Context) error {
 	}
 
 	if err := s.uc.RevokeRole(ctx, req.UserId, req.RoleCode, req.TenantId); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -201,7 +222,7 @@ func (s *RoleService) GetUserRoles(ctx http.Context) error {
 
 	roles, err := s.uc.FindUserRoles(ctx, userId)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -225,7 +246,7 @@ func (s *RoleService) BindDeptRole(ctx http.Context) error {
 	}
 
 	if err := s.uc.BindDeptRole(ctx, req.TenantId, req.DeptId, req.RoleCode); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -242,7 +263,7 @@ func (s *RoleService) UnbindDeptRole(ctx http.Context) error {
 	}
 
 	if err := s.uc.UnbindDeptRole(ctx, req.TenantId, req.DeptId, req.RoleCode); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -264,7 +285,7 @@ func (s *RoleService) ListDeptRoles(ctx http.Context) error {
 
 	roles, err := s.uc.ListDeptRoles(ctx, deptId)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

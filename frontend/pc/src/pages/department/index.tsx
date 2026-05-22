@@ -20,8 +20,8 @@ const DepartmentPage: React.FC = () => {
   const fetchTree = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await departmentApi.tree();
-      setTreeData(res.data ?? []);
+      const list = await departmentApi.tree();
+      setTreeData(list);
     } catch {
       message.error('获取部门树失败');
     } finally {
@@ -109,8 +109,9 @@ const convertToAntdTree = (depts: Department[]): any[] => {
       }
       setModalOpen(false);
       fetchTree();
-    } catch {
-      message.error(editingDept ? '更新失败' : '创建失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || (editingDept ? '更新失败' : '创建失败'));
     } finally {
       setSubmitting(false);
     }
@@ -122,8 +123,9 @@ const convertToAntdTree = (depts: Department[]): any[] => {
       message.success('删除成功');
       setSelectedDept(null);
       fetchTree();
-    } catch {
-      message.error('删除失败，该部门下可能存在子部门或关联工单');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '删除失败，该部门下可能存在子部门或关联工单');
     }
   };
 

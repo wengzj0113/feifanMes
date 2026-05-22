@@ -111,22 +111,24 @@ type proxyRoute struct {
 func registerProxyRoutes(mux *http.ServeMux, authMW func(http.Handler) http.Handler) {
 	routes := []proxyRoute{
 		// user-center (8001)
-		{Pattern: "/api/v1/users", Target: "localhost:8001"},
-		{Pattern: "/api/v1/roles", Target: "localhost:8001"},
-		{Pattern: "/api/v1/departments", Target: "localhost:8001", PathRewrite: "/api/v1/depts"},
+		{Pattern: "/api/v1/users", Target: "localhost:8001", InjectTenant: true},
+		{Pattern: "/api/v1/roles", Target: "localhost:8001", InjectTenant: true},
+		{Pattern: "/api/v1/departments", Target: "localhost:8001", PathRewrite: "/api/v1/depts", InjectTenant: true},
 		{Pattern: "/api/v1/tenants", Target: "localhost:8001"},
-		{Pattern: "/api/v1/dicts", Target: "localhost:8001"},
+		{Pattern: "/api/v1/dicts", Target: "localhost:8001", InjectTenant: true},
 		// order-center (8002)
-		{Pattern: "/api/v1/work-orders", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders"},
-		{Pattern: "/api/v1/inspections", Target: "localhost:8002", PathRewrite: "/api/v1/order/inspections"},
-		{Pattern: "/api/v1/work-hours", Target: "localhost:8002", PathRewrite: "/api/v1/order/hours"},
+		{Pattern: "/api/v1/work-orders", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders", InjectTenant: true},
+		{Pattern: "/api/v1/inspections", Target: "localhost:8002", PathRewrite: "/api/v1/order/inspections", InjectTenant: true},
+		{Pattern: "/api/v1/work-hours", Target: "localhost:8002", PathRewrite: "/api/v1/order/hours", InjectTenant: true},
 		// notification-center (8003)
 		// notification templates - must come before the catch-all /api/v1/notifications route
-		{Pattern: "/api/v1/notifications/templates", Target: "localhost:8003", PathRewrite: "/api/v1/notification/templates"},
-		{Pattern: "/api/v1/notifications/list", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages/list"},
-		{Pattern: "/api/v1/notifications/unread-count", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages/unread-count"},
-		{Pattern: "/api/v1/notifications/read-all", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages/read-all"},
-		{Pattern: "/api/v1/notifications", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages"},
+		{Pattern: "/api/v1/notifications/templates", Target: "localhost:8003", PathRewrite: "/api/v1/notification/templates", InjectTenant: true},
+		{Pattern: "/api/v1/notifications/list", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages/list", InjectTenant: true},
+		{Pattern: "/api/v1/notifications/unread-count", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages/unread-count", InjectTenant: true},
+		{Pattern: "/api/v1/notifications/read-all", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages/read-all", InjectTenant: true},
+		{Pattern: "/api/v1/notifications", Target: "localhost:8003", PathRewrite: "/api/v1/notification/messages", InjectTenant: true},
+		// dashboard recent-orders — proxy to order-center (must come before /api/v1/dashboard)
+		{Pattern: "/api/v1/dashboard/recent-orders", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders/my-orders", InjectTenant: true},
 		// data-center (8004)
 		{Pattern: "/api/v1/dashboard", Target: "localhost:8004", PathRewrite: "/api/v1/data/dashboard", InjectTenant: true},
 		// settings — routes to user-center (8001)
@@ -136,15 +138,17 @@ func registerProxyRoutes(mux *http.ServeMux, authMW func(http.Handler) http.Hand
 		// PC materials (8004)
 		{Pattern: "/api/v1/materials", Target: "localhost:8004", PathRewrite: "/api/v1/data/materials", InjectTenant: true},
 		// H5 orders (8002)
-		{Pattern: "/api/v1/orders", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders"},
+		{Pattern: "/api/v1/orders", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders", InjectTenant: true},
 		// H5 hours (8002)
-		{Pattern: "/api/v1/hours", Target: "localhost:8002", PathRewrite: "/api/v1/order/hours"},
+		{Pattern: "/api/v1/hours", Target: "localhost:8002", PathRewrite: "/api/v1/order/hours", InjectTenant: true},
 		// PC report my-orders (8002)
 		{Pattern: "/api/v1/report/my-orders", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders/my-orders", InjectTenant: true},
+		// PC batch report — must come before /api/v1/report to avoid prefix match interception
+		{Pattern: "/api/v1/report/batch", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders/report/batch", InjectTenant: true},
 		// PC report (8002)
-		{Pattern: "/api/v1/report", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders/report"},
+		{Pattern: "/api/v1/report", Target: "localhost:8002", PathRewrite: "/api/v1/order/orders/report", InjectTenant: true},
 		// H5 scan (8002)
-		{Pattern: "/api/v1/scan", Target: "localhost:8002", PathRewrite: "/api/v1/order/scan"},
+		{Pattern: "/api/v1/scan", Target: "localhost:8002", PathRewrite: "/api/v1/order/scan", InjectTenant: true},
 	}
 
 	for _, r := range routes {

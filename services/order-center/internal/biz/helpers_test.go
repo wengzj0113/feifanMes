@@ -38,6 +38,7 @@ type mockOrderRepo struct {
 	updateStatusAndVersionFunc func(ctx context.Context, id int64, currentStatus, targetStatus OrderStatus, currentVersion int32) (int64, error)
 	listFunc                  func(ctx context.Context, tenantID int64, filter OrderFilter, page, pageSize int32) ([]*WorkOrder, int32, error)
 	incrementGrabCountFunc    func(ctx context.Context, id int64) error
+	listByRouteBatchFunc      func(ctx context.Context, tenantID int64, batch string) ([]*WorkOrder, error)
 }
 
 func newMockOrderRepo() *mockOrderRepo {
@@ -168,6 +169,21 @@ func (m *mockOrderRepo) IncrementGrabCount(ctx context.Context, id int64) error 
 		return m.incrementGrabCountFunc(ctx, id)
 	}
 	return nil
+}
+
+func (m *mockOrderRepo) ListByRouteBatch(ctx context.Context, tenantID int64, batch string) ([]*WorkOrder, error) {
+	if m.listByRouteBatchFunc != nil {
+		return m.listByRouteBatchFunc(ctx, tenantID, batch)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var result []*WorkOrder
+	for _, o := range m.orders {
+		if o.TenantID == tenantID && o.RouteBatchID == batch {
+			result = append(result, o)
+		}
+	}
+	return result, nil
 }
 
 // mockStatusLogRepo provides a stateful mock of StatusLogRepo.
@@ -367,6 +383,7 @@ type mockInspectionRepo struct {
 	mu           sync.Mutex
 	inspections  []*Inspection
 	createFunc   func(ctx context.Context, i *Inspection) error
+	findByIDFunc func(ctx context.Context, id int64) (*Inspection, error)
 	listFunc     func(ctx context.Context, orderID int64, page, pageSize int32) ([]*Inspection, int32, error)
 }
 
@@ -385,6 +402,20 @@ func (m *mockInspectionRepo) Create(ctx context.Context, i *Inspection) error {
 	return nil
 }
 
+func (m *mockInspectionRepo) FindByID(ctx context.Context, id int64) (*Inspection, error) {
+	if m.findByIDFunc != nil {
+		return m.findByIDFunc(ctx, id)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, ins := range m.inspections {
+		if ins.ID == id {
+			return ins, nil
+		}
+	}
+	return nil, nil
+}
+
 func (m *mockInspectionRepo) ListByOrderID(ctx context.Context, orderID int64, page, pageSize int32) ([]*Inspection, int32, error) {
 	if m.listFunc != nil {
 		return m.listFunc(ctx, orderID, page, pageSize)
@@ -398,6 +429,12 @@ func (m *mockInspectionRepo) ListByOrderID(ctx context.Context, orderID int64, p
 		}
 	}
 	return result, int32(len(result)), nil
+}
+
+func (m *mockInspectionRepo) List(ctx context.Context, tenantID int64, page, pageSize int32, status string) ([]*Inspection, int32, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.inspections, int32(len(m.inspections)), nil
 }
 
 // mockEventBus provides a mock of EventBus.

@@ -33,7 +33,6 @@ const HoursPage: React.FC = () => {
       const res = await hoursApi.getMonthly(yearMonth);
       setData(res);
     } catch {
-      console.warn('[hours] fetch failed');
       setData(null);
     } finally {
       setLoading(false);

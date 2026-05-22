@@ -24,7 +24,10 @@ func NewUserRepo(data *Data, logger log.Logger) biz.UserRepo {
 }
 
 func (r *userRepo) Create(ctx context.Context, u *biz.User) error {
-	return r.data.DB.WithContext(ctx).Create(u).Error
+	return wrapDuplicateError(
+		r.data.DB.WithContext(ctx).Create(u).Error,
+		biz.ErrUsernameExists,
+	)
 }
 
 func (r *userRepo) Update(ctx context.Context, u *biz.User) error {

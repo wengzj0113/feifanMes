@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>非凡 MES 系统使用手册 V1.0</title>
+<style>
+  :root {
+    --primary: #1677ff;
+    --primary-dark: #0958d9;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --text: #1f2937;
+    --text-soft: #4b5563;
+    --text-muted: #6b7280;
+    --accent: #16a34a;
+    --warn: #f59e0b;
+    --danger: #dc2626;
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar h2 {
+    font-size: 18px;
+    margin: 0 20px 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--primary);
+    color: var(--primary);
+  }
+  .sidebar nav { padding: 0 12px; }
+  .sidebar nav details { margin-bottom: 4px; }
+  .sidebar nav summary {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text);
+    border-radius: 6px;
+    user-select: none;
+  }
+  .sidebar nav summary:hover { background: #f1f5f9; }
+  .sidebar nav ul { list-style: none; padding: 4px 0 4px 16px; margin: 0; }
+  .sidebar nav li a {
+    display: block;
+    padding: 6px 12px;
+    color: var(--text-soft);
+    font-size: 13px;
+    border-radius: 6px;
+    border-left: 2px solid transparent;
+  }
+  .sidebar nav li a:hover {
+    background: #eff6ff;
+    color: var(--primary);
+    border-left-color: var(--primary);
+    text-decoration: none;
+  }
+  .content {
+    flex: 1;
+    padding: 32px 56px 80px;
+    max-width: 1180px;
+  }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, #1677ff 0%, #0958d9 60%, #003eb3 100%);
+    color: #fff;
+    padding: 64px 56px;
+    margin: -32px -56px 32px;
+    border-radius: 0 0 24px 24px;
+  }
+  .cover h1 { margin: 0 0 8px; font-size: 36px; letter-spacing: 1px; }
+  .cover .subtitle { margin: 0 0 24px; opacity: 0.92; font-size: 18px; }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 32px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(4px);
+    padding: 18px 24px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .cover-meta div { font-size: 14px; }
+  .cover-meta strong { display: block; opacity: 0.78; font-weight: 500; margin-bottom: 2px; }
+
+  /* Headings */
+  h1 { font-size: 28px; margin: 40px 0 16px; padding-bottom: 12px; border-bottom: 2px solid var(--primary); color: var(--primary); }
+  h2 { font-size: 22px; margin: 32px 0 12px; color: var(--text); }
+  h3 { font-size: 18px; margin: 24px 0 10px; color: var(--text); }
+  h4 { font-size: 16px; margin: 16px 0 8px; color: var(--text-soft); }
+
+  p { margin: 8px 0 12px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 960px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .content { padding: 24px; }
+    .cover { margin: -24px -24px 24px; padding: 40px 24px; }
+  }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; background: var(--surface); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 600; color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+
+  /* Code */
+  code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; font-family: "SF Mono", "Cascadia Code", "Consolas", "Monaco", monospace; font-size: 13px; color: #be185d; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 16px 20px; border-radius: 8px; overflow-x: auto; line-height: 1.55; font-size: 13px; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+
+  /* Callouts */
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: #eff6ff;
+    padding: 12px 18px;
+    margin: 14px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); background: #fffbeb; }
+  .callout.danger { border-left-color: var(--danger); background: #fef2f2; }
+  .callout.success { border-left-color: var(--accent); background: #f0fdf4; }
+  .callout strong { display: inline-block; margin-right: 6px; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #3730a3;
+    margin-right: 4px;
+    font-weight: 600;
+  }
+  .badge.green { background: #dcfce7; color: #166534; }
+  .badge.orange { background: #ffedd5; color: #9a3412; }
+  .badge.red { background: #fee2e2; color: #991b1b; }
+  .badge.blue { background: #dbeafe; color: #1e40af; }
+  .badge.gray { background: #e5e7eb; color: #374151; }
+
+  /* State machine diagram */
+  .state-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin: 16px 0;
+  }
+  .state-node {
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .state-node.terminal { border-style: dashed; opacity: 0.85; }
+  .state-arrow { color: var(--text-muted); font-weight: 700; }
+
+  /* Steps */
+  .steps { counter-reset: step; padding: 0; list-style: none; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 6px 0 6px 44px;
+    margin: 8px 0;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 30px;
+    height: 30px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 30px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 56px;
+  }
+
+  /* Print */
+  @media print {
+    .sidebar { display: none; }
+    .content { padding: 0; max-width: none; }
+    .cover { margin: 0; border-radius: 0; }
+    .card, table, pre { break-inside: avoid; }
+  }
+
+  /* Anchor offset */
+  section[id] { scroll-margin-top: 16px; }
+
+  /* TOC top */
+  .toc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 24px; }
+  .toc-grid a { padding: 6px 10px; border-radius: 6px; }
+  .toc-grid a:hover { background: #eff6ff; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- 侧边导航 -->
+<aside class="sidebar">
+  <h2>非凡 MES 手册</h2>
+  <nav>
+    <details open>
+      <summary>一、产品概述</summary>
+      <ul>
+        <li><a href="#sec-1-1">1.1 产品定位</a></li>
+        <li><a href="#sec-1-2">1.2 适用场景</a></li>
+        <li><a href="#sec-1-3">1.3 系统架构</a></li>
+        <li><a href="#sec-1-4">1.4 技术栈</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>二、快速开始</summary>
+      <ul>
+        <li><a href="#sec-2-1">2.1 环境要求</a></li>
+        <li><a href="#sec-2-2">2.2 部署启动</a></li>
+        <li><a href="#sec-2-3">2.3 登录系统</a></li>
+        <li><a href="#sec-2-4">2.4 端口与URL</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>三、角色与权限</summary>
+      <ul>
+        <li><a href="#sec-3-1">3.1 角色清单</a></li>
+        <li><a href="#sec-3-2">3.2 权限矩阵</a></li>
+        <li><a href="#sec-3-3">3.3 组织架构</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>四、PC端使用</summary>
+      <ul>
+        <li><a href="#sec-4-1">4.1 工作台</a></li>
+        <li><a href="#sec-4-2">4.2 工单管理</a></li>
+        <li><a href="#sec-4-3">4.3 抢单池</a></li>
+        <li><a href="#sec-4-4">4.4 质检管理</a></li>
+        <li><a href="#sec-4-5">4.5 报工管理</a></li>
+        <li><a href="#sec-4-6">4.6 工时管理</a></li>
+        <li><a href="#sec-4-7">4.7 系统管理</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>五、H5移动端使用</summary>
+      <ul>
+        <li><a href="#sec-5-1">5.1 抢单</a></li>
+        <li><a href="#sec-5-2">5.2 我的任务</a></li>
+        <li><a href="#sec-5-3">5.3 扫码与开工</a></li>
+        <li><a href="#sec-5-4">5.4 报工</a></li>
+        <li><a href="#sec-5-5">5.5 质检判定</a></li>
+        <li><a href="#sec-5-6">5.6 消息中心</a></li>
+        <li><a href="#sec-5-7">5.7 工时与个人</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>六、核心业务规则</summary>
+      <ul>
+        <li><a href="#sec-6-1">6.1 工单状态机</a></li>
+        <li><a href="#sec-6-2">6.2 五种工单类型</a></li>
+        <li><a href="#sec-6-3">6.3 工时核算</a></li>
+        <li><a href="#sec-6-4">6.4 60分钟开工</a></li>
+        <li><a href="#sec-6-5">6.5 强制回收</a></li>
+        <li><a href="#sec-6-6">6.6 质检与返工</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>七、常见场景</summary>
+      <ul>
+        <li><a href="#sec-7-1">7.1 急单插单</a></li>
+        <li><a href="#sec-7-2">7.2 停工待料</a></li>
+        <li><a href="#sec-7-3">7.3 跨天计时</a></li>
+        <li><a href="#sec-7-4">7.4 设备维保</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>八、运维与排错</summary>
+      <ul>
+        <li><a href="#sec-8-1">8.1 服务管理</a></li>
+        <li><a href="#sec-8-2">8.2 常见问题</a></li>
+        <li><a href="#sec-8-3">8.3 数据库迁移</a></li>
+      </ul>
+    </details>
+    <details>
+      <summary>九、附录</summary>
+      <ul>
+        <li><a href="#sec-9-1">9.1 术语表</a></li>
+        <li><a href="#sec-9-2">9.2 状态码</a></li>
+        <li><a href="#sec-9-3">9.3 字典体系</a></li>
+        <li><a href="#sec-9-4">9.4 联系方式</a></li>
+      </ul>
+    </details>
+  </nav>
+</aside>
+
+<!-- 主内容 -->
+<main class="content">
+
+  <!-- 封面 -->
+  <div class="cover">
+    <h1>非凡 MES 系统使用手册</h1>
+    <p class="subtitle">多租户制造执行系统 · 抢单制 · 工时管理 · 质检门控</p>
+    <div class="cover-meta">
+      <div><strong>文档版本</strong>V1.0</div>
+      <div><strong>适用版本</strong>feifanMES V5.0</div>
+      <div><strong>编制日期</strong>2026-05-04</div>
+      <div><strong>密级</strong>内部公开</div>
+      <div><strong>分发范围</strong>研发 / 测试 / 实施 / 客户</div>
+      <div><strong>技术形态</strong>Go 微服务 + React 双端</div>
+    </div>
+  </div>
+
+  <!-- 目录 -->
+  <section id="toc">
+    <h1>目录速览</h1>
+    <div class="card">
+      <div class="toc-grid">
+        <a href="#sec-1">1. 产品概述</a>
+        <a href="#sec-2">2. 快速开始</a>
+        <a href="#sec-3">3. 角色与权限</a>
+        <a href="#sec-4">4. PC 端使用指南</a>
+        <a href="#sec-5">5. H5 移动端使用指南</a>
+        <a href="#sec-6">6. 核心业务规则</a>
+        <a href="#sec-7">7. 常见业务场景</a>
+        <a href="#sec-8">8. 运维与故障排查</a>
+        <a href="#sec-9">9. 附录</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== 第一章 =================== -->
+  <section id="sec-1">
+    <h1>第一章 产品概述</h1>
+
+    <section id="sec-1-1">
+      <h2>1.1 产品定位</h2>
+      <p>非凡 MES（feifanMES，又称"非凡 qw 小工单系统"）是一款面向中小型制造企业（20-200 人）的<strong>云端协同生产管理 SaaS</strong>，以<strong>"抢单制 + 工时管理 + 质检门控"</strong>为核心模式，覆盖工单创建 → 全员抢单 → 扫码开工 → 计时报工 → 质检确认 → 工时核算的全链路。</p>
+      <div class="grid-3">
+        <div class="card">
+          <h4>抢单驱动</h4>
+          <p>工单自动发布至工单池，所有合格员工均可抢单,激发主动性。</p>
+        </div>
+        <div class="card">
+          <h4>工时为王</h4>
+          <p>所有绩效基于工时核算,设核定/实际/计入三类工时,质检通过才算数。</p>
+        </div>
+        <div class="card">
+          <h4>质检门控</h4>
+          <p>质检通过工时才计入员工月度,不合格自动返工或进入管理员审核。</p>
+        </div>
+        <div class="card">
+          <h4>超时必罚</h4>
+          <p>实际工时 &gt;1.5 倍核定时强制回收,工时归零并退回工单池。</p>
+        </div>
+        <div class="card">
+          <h4>移动优先</h4>
+          <p>一线员工以 H5 操作为主,扫码即开工/报工,管理者用 PC 看板。</p>
+        </div>
+        <div class="card">
+          <h4>状态机驱动</h4>
+          <p>9 状态 16 路径全部由 FSM 控制,杜绝越权改库。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-1-2">
+      <h2>1.2 适用场景</h2>
+      <table>
+        <thead><tr><th>编号</th><th>场景</th><th>典型用法</th><th>分配方式</th><th>是否质检</th></tr></thead>
+        <tbody>
+          <tr><td>SC-01</td><td>车间生产工单</td><td>工序 / 部件加工</td><td>工单池抢单</td><td>需要</td></tr>
+          <tr><td>SC-02</td><td>设备维保工单</td><td>计划维保 / 故障报修</td><td>指派 + 抢单</td><td>不需要</td></tr>
+          <tr><td>SC-03</td><td>外协工单</td><td>外协加工</td><td>推送供应商</td><td>到货验收</td></tr>
+          <tr><td>SC-04</td><td>内部派工</td><td>非生产任务</td><td>指派 / 抢单</td><td>可选</td></tr>
+          <tr><td>SC-05</td><td>售后维修</td><td>客户售后</td><td>指派 / 抢单</td><td>需要</td></tr>
+          <tr><td>SC-06</td><td>技术研发</td><td>工艺改进</td><td>指派 / 抢单</td><td>可选</td></tr>
+          <tr><td>SC-07</td><td>急单插单</td><td>priority 9/10</td><td>工单池置顶 / 直派</td><td>需要</td></tr>
+          <tr><td>SC-08</td><td>停工待料</td><td>缺料暂停</td><td>—</td><td>—</td></tr>
+          <tr><td>SC-09</td><td>返工返修</td><td>质检不合格</td><td>原执行人</td><td>返工再检</td></tr>
+          <tr><td>SC-10</td><td>报废处置</td><td>3 次返工失败</td><td>管理员审核</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-1-3">
+      <h2>1.3 系统架构</h2>
+      <pre><code>┌────────────────────────────────────────────────────────────────────────┐
+│                            客户端层                                    │
+│   PC Web (React + Ant Design)  ·  H5 (React + antd-mobile)             │
+│   企微 / 钉钉 / 飞书 H5 容器(可嵌入)  ·  小程序(预留)                     │
+└──────────────────────────────┬─────────────────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                  API Gateway (api-gateway :8000/9000)                    │
+│      JWT 鉴权 · 限流 · 路由转发 · 多端会话管理                              │
+└──────────────────────────────┬───────────────────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                          微服务层 (Go + Kratos v2)                         │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐    │
+│  │ user-center  │ │ order-center │ │  notification│ │  data-center │    │
+│  │ :8001 / 9001 │ │ :8002 / 9002 │ │ :8003 / 9003 │ │ :8004 / 9004 │    │
+│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘    │
+│           ┌──────────────────────────┐                                  │
+│           │ process-engine (工艺/状态机内核)                             │
+│           └──────────────────────────┘                                  │
+└──────────────────────────────┬───────────────────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                            基础设施层                                     │
+│   MySQL 8.0  ·  Redis 7  ·  Outbox + Redis Stream(事件总线)               │
+└──────────────────────────────────────────────────────────────────────────┘</code></pre>
+      <div class="grid-2">
+        <div class="card">
+          <h4>api-gateway</h4>
+          <p>统一入口,负责 JWT 校验、租户隔离、限流、超时熔断、路由聚合。HTTP :8000,gRPC :9000。</p>
+        </div>
+        <div class="card">
+          <h4>user-center</h4>
+          <p>多租户 RBAC、用户/角色/部门/字典管理、登录认证(access 2h + refresh 7d)。HTTP :8001。</p>
+        </div>
+        <div class="card">
+          <h4>order-center</h4>
+          <p>工单核心:状态机引擎、抢单池、计时、报工、质检、工时事务。HTTP :8002。</p>
+        </div>
+        <div class="card">
+          <h4>notification-center</h4>
+          <p>事件驱动通知:站内信、企微、钉钉、飞书,基于 Outbox + Stream。HTTP :8003。</p>
+        </div>
+        <div class="card">
+          <h4>data-center</h4>
+          <p>看板与报表聚合服务,工单效率/工时统计/绩效分析。HTTP :8004。</p>
+        </div>
+        <div class="card">
+          <h4>process-engine</h4>
+          <p>工艺路线、BOM、6 种工序流转模式、SOP 绑定。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-1-4">
+      <h2>1.4 技术栈</h2>
+      <table>
+        <thead><tr><th>层次</th><th>技术</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>后端语言</td><td>Go 1.22</td><td>微服务统一语言</td></tr>
+          <tr><td>微服务框架</td><td>Kratos v2</td><td>http.ServeMux 原生路由</td></tr>
+          <tr><td>数据库</td><td>MySQL 8.0 + GORM</td><td>各服务独立表,集中库 <code>feifan_mes</code></td></tr>
+          <tr><td>缓存与锁</td><td>Redis 7</td><td>SETNX 抢单锁、流编号、Stream 事件</td></tr>
+          <tr><td>认证</td><td>JWT (HS256)</td><td>access 2h / refresh 7d</td></tr>
+          <tr><td>事件机制</td><td>Transactional Outbox + Redis Stream</td><td>OutboxWorker 轮询投递</td></tr>
+          <tr><td>PC 前端</td><td>React 18 + Vite + Ant Design 5.x</td><td>开发端口 3000</td></tr>
+          <tr><td>H5 前端</td><td>React 18 + Vite + antd-mobile 5.x</td><td>开发端口 5174</td></tr>
+          <tr><td>测试</td><td>Go test / Vitest / Playwright</td><td>后端覆盖率 + E2E 全链路</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+
+  <!-- =================== 第二章 =================== -->
+  <section id="sec-2">
+    <h1>第二章 快速开始</h1>
+
+    <section id="sec-2-1">
+      <h2>2.1 环境要求</h2>
+      <ul>
+        <li>Go 1.21+(将 <code>GOPATH/bin</code> 或本机 <code>go</code> 加入 PATH)</li>
+        <li>Node.js 18+,npm 9+</li>
+        <li>MySQL 8.0、Redis 7(运行完整后端时)</li>
+        <li>Windows 11 / Linux / macOS 任一桌面系统</li>
+      </ul>
+    </section>
+
+    <section id="sec-2-2">
+      <h2>2.2 部署与启动</h2>
+      <h3>2.2.1 数据库初始化</h3>
+      <pre><code># 在 MySQL 中创建库
+CREATE DATABASE feifan_mes DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+# 执行迁移脚本(项目根目录)
+Get-Content .\deploy\scripts\migrations\V*.sql | mysql -h 127.0.0.1 -u root -p feifan_mes</code></pre>
+      <p>锂电演示租户额外执行:</p>
+      <pre><code>Get-Content .\deploy\scripts\migrations\V2.1__lithium_tenant1_fix_and_seed.sql | mysql -h 127.0.0.1 -u root -p feifan_mes
+Get-Content .\deploy\scripts\migrations\V2.2__sync_root_dept_name_with_tenant.sql | mysql -h 127.0.0.1 -u root -p feifan_mes</code></pre>
+
+      <h3>2.2.2 后端服务启动</h3>
+      <pre><code># 一键重建网关 + 用户中心(其它服务可参照)
+Set-Location D:\claudecode\feifanMES
+.\deploy\scripts\rebuild-gateway-and-user-center.ps1
+
+# 或单独编译某个服务
+Set-Location D:\claudecode\feifanMES\services\order-center
+go build -o ../../bin/order-center.exe ./cmd
+..\..\bin\order-center.exe</code></pre>
+
+      <h3>2.2.3 PC 前端启动</h3>
+      <pre><code>Set-Location D:\claudecode\feifanMES\frontend\pc
+npm install
+npm run dev    # 默认端口 3000</code></pre>
+
+      <h3>2.2.4 H5 前端启动</h3>
+      <pre><code>Set-Location D:\claudecode\feifanMES\frontend\h5
+npm install
+npm run dev    # 固定端口 5174 (strictPort: true)</code></pre>
+      <div class="callout warn"><strong>注意</strong>PowerShell 用 <code>;</code> 连接命令,勿使用 <code>&amp;&amp;</code>。Windows 下若 <code>127.0.0.1:8001</code> 被占用,可用 IPv6 <code>[::1]:8001</code> 直连用户中心调试字典。</div>
+    </section>
+
+    <section id="sec-2-3">
+      <h2>2.3 登录系统</h2>
+      <ol class="steps">
+        <li>打开浏览器访问 PC 端首页 <code>http://localhost:3000</code> 或 H5 <code>http://localhost:5174</code>。</li>
+        <li>输入手机号/工号 + 密码,选择租户(若多租户)。</li>
+        <li>系统返回 access token + refresh token,以 Bearer 方式自动携带。</li>
+        <li>根据角色跳转工作台 / 工单池。</li>
+      </ol>
+      <div class="callout"><strong>测试账号</strong>初始迁移后,默认管理员见 <code>deploy/scripts/migrations/</code> 中的种子 SQL。生产环境请<strong>立即修改默认密码</strong>。</div>
+    </section>
+
+    <section id="sec-2-4">
+      <h2>2.4 端口与 URL</h2>
+      <table>
+        <thead><tr><th>组件</th><th>HTTP</th><th>gRPC</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>api-gateway</td><td>8000</td><td>9000</td><td>统一入口</td></tr>
+          <tr><td>user-center</td><td>8001</td><td>9001</td><td>RBAC/字典</td></tr>
+          <tr><td>order-center</td><td>8002</td><td>9002</td><td>工单核心</td></tr>
+          <tr><td>notification-center</td><td>8003</td><td>9003</td><td>通知</td></tr>
+          <tr><td>data-center</td><td>8004</td><td>9004</td><td>报表</td></tr>
+          <tr><td>PC 前端 (Vite)</td><td>3000</td><td>—</td><td>开发模式</td></tr>
+          <tr><td>H5 前端 (Vite)</td><td>5174</td><td>—</td><td>strictPort</td></tr>
+        </tbody>
+      </table>
+      <p>常用页面入口:</p>
+      <ul>
+        <li>PC 工作台:<code>http://localhost:3000/dashboard</code></li>
+        <li>PC 工单池:<code>http://localhost:3000/work-orders/pool</code></li>
+        <li>H5 工单池:<code>http://localhost:5174/#/pool</code></li>
+        <li>H5 质检判定:<code>http://localhost:5174/inspection/{工单ID}</code></li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- =================== 第三章 =================== -->
+  <section id="sec-3">
+    <h1>第三章 角色与权限</h1>
+
+    <section id="sec-3-1">
+      <h2>3.1 角色清单</h2>
+      <table>
+        <thead><tr><th>角色编码</th><th>角色名</th><th>核心权限</th><th>使用终端</th></tr></thead>
+        <tbody>
+          <tr><td><code>ROLE_ADMIN</code></td><td>管理员</td><td>全功能:工单/用户/技能/字典/质检介入/报表</td><td>PC + 手机</td></tr>
+          <tr><td><code>ROLE_PLANNER</code></td><td>计划员</td><td>创建/发布工单、工单管理、报表查看</td><td>PC + 手机</td></tr>
+          <tr><td><code>ROLE_WORKER</code></td><td>员工</td><td>查看抢单池、抢单、扫码开工/报工、个人工时</td><td>手机为主</td></tr>
+          <tr><td><code>ROLE_QC</code></td><td>质检员</td><td>待质检列表、扫码质检、判定合格/不合格</td><td>平板 + 手机</td></tr>
+          <tr><td><code>ROLE_QC_SUPER</code></td><td>质检主管</td><td>QC 全部权限 + 任务分配 + 超时处理</td><td>平板 + 手机</td></tr>
+          <tr><td><code>ROLE_MANAGER</code></td><td>企业管理者</td><td>报表、效率/绩效分析(只读)</td><td>PC + 手机</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><strong>提示</strong>一个用户可拥有多个角色(如张三既是员工也是质检员);质检员是用户角色属性,不是独立账号。</div>
+    </section>
+
+    <section id="sec-3-2">
+      <h2>3.2 权限矩阵(摘要)</h2>
+      <table>
+        <thead><tr><th>功能</th><th>管理员</th><th>计划员</th><th>员工</th><th>质检员</th><th>管理者</th></tr></thead>
+        <tbody>
+          <tr><td>创建/发布工单</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+          <tr><td>取消工单</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+          <tr><td>抢单/开工/报工</td><td>✔(不推荐)</td><td>✔(不推荐)</td><td>✔</td><td>✘</td><td>✘</td></tr>
+          <tr><td>提交质检</td><td>✔</td><td>✘</td><td>✘</td><td>✔</td><td>✘</td></tr>
+          <tr><td>强制回收</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td><td>✘</td></tr>
+          <tr><td>用户/角色/部门</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td><td>✘</td></tr>
+          <tr><td>查看报表</td><td>✔</td><td>✔</td><td>个人</td><td>✔</td><td>✔</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-3-3">
+      <h2>3.3 组织架构</h2>
+      <p>系统按 <strong>"企业(租户) &gt; 车间 &gt; 班组 &gt; 岗位"</strong> 4 级管理,部门最多 4 级。</p>
+      <pre><code>企业(租户)
+ ├── 管理员 (1-N)
+ ├── 计划员 (1-N)
+ ├── 管理者 (1-N)
+ ├── 车间 / 部门
+ │    ├── 班组 / 岗位
+ │    │    ├── 员工 (多人)
+ │    │    └── 质检员 (多人)
+ │    └── 班组 / 岗位 ...
+ └── 技能库(全局)
+      ├── 工序技能 / 加工技能
+      ├── 技术领域 / 维修技能
+      └── 岗位技能</code></pre>
+    </section>
+  </section>
+
+  <!-- =================== 第四章 PC =================== -->
+  <section id="sec-4">
+    <h1>第四章 PC 端使用指南</h1>
+    <p>PC 端面向<strong>管理员、计划员、质检员、企业管理者</strong>,基于 Ant Design 桌面组件。主菜单分组:工作台 / 工单管理 / 质检管理 / 报工管理 / 工时管理 / 通知 / 系统管理 / 系统设置。</p>
+
+    <section id="sec-4-1">
+      <h2>4.1 工作台 (/dashboard)</h2>
+      <p>登录后默认进入,聚合关键指标:</p>
+      <ul>
+        <li>工单池数量、抢单率、超时率、待质检数</li>
+        <li>本月计入工时 Top10、最近 7 天工单完成趋势</li>
+        <li>异常告警:60 分钟未开工、强制回收、待料超时</li>
+        <li>快捷入口:新建工单、待处理质检、未读通知</li>
+      </ul>
+    </section>
+
+    <section id="sec-4-2">
+      <h2>4.2 工单管理 (/work-orders)</h2>
+      <h3>4.2.1 工单列表</h3>
+      <p>支持按 <strong>工单编号、工单类型、状态、创建人、执行人、时间区间</strong> 多维筛选。列表展示编号、类型、状态、核定/实际工时、执行人、完成周期。</p>
+      <h3>4.2.2 创建工单 (/work-orders/create)</h3>
+      <ol class="steps">
+        <li>选择工单类型(工序/部件加工/技术开发/产品售后/部门岗位)。</li>
+        <li>填写基本信息:标题、描述、核定工时(0.5h 步进)、完成周期。</li>
+        <li>关联 BOM / 工艺路线(工序与部件加工类必填)。</li>
+        <li>设置技能要求 / 优先级(1-10)/ 是否质检。</li>
+        <li>保存为草稿(状态 1)或直接发布(状态 2)。</li>
+      </ol>
+      <div class="callout warn"><strong>校验</strong>核定工时必须 &gt; 0,精度 0.5h,范围 [0.5, 999];完成周期 <code>cycle_start &lt;= cycle_end</code>。</div>
+      <h3>4.2.3 工单详情 (/work-orders/:id)</h3>
+      <p>聚合该工单的状态机轨迹、计时记录、质检记录、工时事务、消息事件、操作日志。管理员可执行<strong>编辑、发布、取消、强制回收、指派执行人</strong>等操作。</p>
+    </section>
+
+    <section id="sec-4-3">
+      <h2>4.3 抢单池 (/work-orders/pool)</h2>
+      <p>展示当前所有 <code>published(2)</code> 状态工单。支持按类型、车间、技能、优先级筛选;急单(priority 9/10)<strong>置顶 + 全员强提醒</strong>。</p>
+      <ul>
+        <li><strong>"指定执行人"</strong>:管理员可跳过工单池直接派单,工单进入 <code>claimed(3)</code> 并通知该员工。</li>
+        <li><strong>"无人抢单提醒"</strong>:超过阈值未被抢则推送车间主任/计划员。</li>
+        <li>统计面板:抢单率、平均等待时间、热门技能。</li>
+      </ul>
+    </section>
+
+    <section id="sec-4-4">
+      <h2>4.4 质检管理 (/quality)</h2>
+      <p>面向 <code>ROLE_QC</code> 与 <code>ROLE_QC_SUPER</code>:</p>
+      <ul>
+        <li><strong>待质检列表</strong>:筛选超时未检、即将超时、个人待办。</li>
+        <li><strong>开始质检</strong>:扫码或手动选取工单,逐项录入检测值,系统自动判定合格/不合格。</li>
+        <li><strong>提交质检</strong>:合格→工单关闭(7),工时计入;不合格→返工(6)或管理员审核(9)。</li>
+        <li><strong>4M1E 不良记录</strong>:Man/Machine/Material/Method/Environment 五类原因分析,沉淀知识库。</li>
+      </ul>
+    </section>
+
+    <section id="sec-4-5">
+      <h2>4.5 报工管理 (/report)</h2>
+      <p>展示历史报工流水,字段含工单号、执行人、开工/报工时间、实际工时、是否超时、计入工时、质检状态。支持导出 Excel,管理员可对异常工单进行人工干预。</p>
+    </section>
+
+    <section id="sec-4-6">
+      <h2>4.6 工时管理 (/hours)</h2>
+      <p>三类视图:</p>
+      <ol>
+        <li><strong>个人工时看板</strong>:本月计入、超时扣减、强制回收、待质检在途工时。</li>
+        <li><strong>团队/部门</strong>:聚合班组/车间月度数据。</li>
+        <li><strong>工时事务流水</strong>:每条事务含 <code>txn_type</code>(1=正常计入 / 2=超时折减 / 3=处罚扣减 / 4=强制回收归零)、<code>hours</code>、关联工单。</li>
+      </ol>
+      <p>核算公式见 <a href="#sec-6-3">6.3 工时核算</a>。</p>
+    </section>
+
+    <section id="sec-4-7">
+      <h2>4.7 系统管理</h2>
+      <table>
+        <thead><tr><th>子模块</th><th>路径</th><th>主要操作</th></tr></thead>
+        <tbody>
+          <tr><td>用户管理</td><td>/users</td><td>新增/禁用用户,绑定多角色,重置密码</td></tr>
+          <tr><td>角色管理</td><td>/users/roles</td><td>角色 CRUD、权限点维护</td></tr>
+          <tr><td>部门管理</td><td>/departments</td><td>4 级部门树、班组挂载、部门-角色绑定</td></tr>
+          <tr><td>物料管理</td><td>/materials</td><td>物料 SKU、分类(<code>MATERIAL_CATEGORY</code> 字典)</td></tr>
+          <tr><td>字典管理</td><td>/dicts</td><td>枚举字典维护(状态/类型/优先级)</td></tr>
+          <tr><td>通知模板</td><td>/notifications/templates</td><td>站内信 / 企微 / 钉钉 / 飞书 模板</td></tr>
+          <tr><td>系统设置</td><td>/settings</td><td>租户基础信息、工作日历、抢单上限、超时阈值</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+
+  <!-- =================== 第五章 H5 =================== -->
+  <section id="sec-5">
+    <h1>第五章 H5 移动端使用指南</h1>
+    <p>H5 端面向 <strong>一线员工与质检员</strong>,基于 antd-mobile,采用底部 Tab 布局:抢单 / 任务 / 报工 / 消息 / 我的(可访问工时、扫码、质检判定)。</p>
+
+    <section id="sec-5-1">
+      <h2>5.1 抢单 (/pool)</h2>
+      <p>下拉刷新最新工单池;按类型/优先级/技能匹配自动排序,优先展示与本人技能匹配度高的工单。</p>
+      <ol class="steps">
+        <li>点击工单卡片查看详情(BOM、SOP、核定工时、完成周期)。</li>
+        <li>点击"立即抢单"。系统会校验:<strong>持有上限</strong>(默认 5)、<strong>技能匹配</strong>、<strong>租户/部门</strong>。</li>
+        <li>抢单成功后立即启动 60 分钟开工倒计时,工单状态变为 <code>claimed(3)</code>。</li>
+        <li>30 分钟、10 分钟系统会自动提醒;若 60 分钟仍未开工,工单自动回工单池,且<strong>月度扣减 1 小时</strong>。</li>
+      </ol>
+      <div class="callout warn"><strong>急单</strong>priority 9/10 工单不受持有上限限制(可临时突破),会通过强提醒推送给所有合格员工。</div>
+    </section>
+
+    <section id="sec-5-2">
+      <h2>5.2 我的任务 (/task)</h2>
+      <p>展示登录员工持有的全部 <code>claimed(3) / in_progress(4) / rework(6)</code> 工单。每个卡片显示倒计时(开工或工时)、SOP 入口、报工/质检按钮。点击任意工单进入 <code>/task/:id</code> 详情。</p>
+    </section>
+
+    <section id="sec-5-3">
+      <h2>5.3 扫码与开工 (/scan)</h2>
+      <p>调用摄像头扫描工单二维码或工序条码:</p>
+      <ul>
+        <li><strong>开工扫码</strong>:状态从 <code>claimed(3)</code> 切换至 <code>in_progress(4)</code>,启动计时;系统校验物料可用量,不足则进入<strong>停工待料</strong>。</li>
+        <li><strong>设备扫码</strong>:绑定设备,触发设备数据采集(MQTT/HTTP)。</li>
+      </ul>
+    </section>
+
+    <section id="sec-5-4">
+      <h2>5.4 报工 (/report)</h2>
+      <ol class="steps">
+        <li>选择待报工的工单或扫码定位。</li>
+        <li>填写实际产量、附件(图片/视频)、备注。</li>
+        <li>提交后工单进入 <code>completed(5)</code>(待质检) 或直接 <code>closed(7)</code>(免检类型)。</li>
+        <li>系统冻结实际工时计算,等待质检。</li>
+      </ol>
+      <div class="callout"><strong>预警</strong>实际工时达到核定的 80% / 100% 会自动推送提醒;&gt; 1.5 倍触发<strong>强制回收</strong>。</div>
+    </section>
+
+    <section id="sec-5-5">
+      <h2>5.5 质检判定 (/inspection/:id)</h2>
+      <p>质检员专用页:</p>
+      <ul>
+        <li>展示工单详情、检验项清单(含 <code>data-testid="qc-pass-{id}" / qc-fail-{id}"</code>,便于自动化)。</li>
+        <li>逐项点击"合格 / 不合格",系统校验所有项已判定后允许提交。</li>
+        <li>不合格 + 返工次数 &lt; 3 → 工单状态变为 <code>rework(6)</code>;= 3 → 进入 <code>admin_review(9)</code>。</li>
+      </ul>
+      <div class="callout success"><strong>离线友好</strong>当 <code>GET /api/v1/orders/:id</code> 不可达,页面会自动加载演示工单数据,便于现场单机演示与 E2E 测试。</div>
+    </section>
+
+    <section id="sec-5-6">
+      <h2>5.6 消息中心 (/notification)</h2>
+      <p>聚合站内信、企微/钉钉/飞书事件回执:开工提醒、超时预警、质检结果、急单推送、回收通知。未读消息以红点(Badge)实时提示。</p>
+    </section>
+
+    <section id="sec-5-7">
+      <h2>5.7 工时与个人 (/hours, /profile)</h2>
+      <ul>
+        <li><strong>/hours</strong>:本月计入工时、超时扣减、强制回收次数;按工单倒序展示工时事务。</li>
+        <li><strong>/profile</strong>:个人技能列表、绑定部门、消息推送偏好(企微/钉钉/飞书 token 绑定)、退出登录。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- =================== 第六章 业务规则 =================== -->
+  <section id="sec-6">
+    <h1>第六章 核心业务规则</h1>
+
+    <section id="sec-6-1">
+      <h2>6.1 工单状态机</h2>
+      <p>系统维护 9 个状态、16 条转换路径、15 个事件,所有状态变更必须经 FSM。直接改库或非法转换 → API 返回 <code>400 ILLEGAL_TRANSITION</code>。</p>
+      <table>
+        <thead><tr><th>状态值</th><th>名称</th><th>语义</th><th>是否终态</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Draft 草稿</td><td>未发布,可编辑/删除</td><td>否</td></tr>
+          <tr><td>2</td><td>Published 已发布</td><td>进入工单池,等待抢单</td><td>否</td></tr>
+          <tr><td>3</td><td>Claimed 已抢单</td><td>员工持有,启动 60 分钟倒计时</td><td>否</td></tr>
+          <tr><td>4</td><td>InProgress 执行中</td><td>已扫码开工,计时进行中</td><td>否</td></tr>
+          <tr><td>5</td><td>Completed 待质检</td><td>已报工,等待质检</td><td>否</td></tr>
+          <tr><td>6</td><td>Rework 返工</td><td>质检不合格,可重新报工(最多 3 次)</td><td>否</td></tr>
+          <tr><td>7</td><td>Closed 已关闭</td><td>合格闭环,工时计入</td><td><span class="badge gray">是</span></td></tr>
+          <tr><td>8</td><td>Cancelled 已取消</td><td>取消或报废</td><td><span class="badge gray">是</span></td></tr>
+          <tr><td>9</td><td>AdminReview 管理员审核</td><td>3 次返工失败,等待报废/让步</td><td>否</td></tr>
+        </tbody>
+      </table>
+      <div class="state-flow">
+        <span class="state-node">Draft (1)</span>
+        <span class="state-arrow">→ 发布 →</span>
+        <span class="state-node">Published (2)</span>
+        <span class="state-arrow">→ 抢单 →</span>
+        <span class="state-node">Claimed (3)</span>
+        <span class="state-arrow">→ 扫码开工 →</span>
+        <span class="state-node">InProgress (4)</span>
+        <span class="state-arrow">→ 报工 →</span>
+        <span class="state-node">Completed (5)</span>
+        <span class="state-arrow">→ 质检 →</span>
+        <span class="state-node terminal">Closed (7)</span>
+      </div>
+    </section>
+
+    <section id="sec-6-2">
+      <h2>6.2 五种工单类型</h2>
+      <table>
+        <thead><tr><th>编号</th><th>编码</th><th>类型</th><th>前缀</th><th>BOM</th><th>工艺路线</th><th>默认质检</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>process_step</td><td>工序工单</td><td>PS</td><td>必须</td><td>必须</td><td>是</td></tr>
+          <tr><td>2</td><td>part_machining</td><td>部件加工</td><td>PM</td><td>必须</td><td>必须</td><td>是</td></tr>
+          <tr><td>3</td><td>tech_development</td><td>技术开发</td><td>TD</td><td>无</td><td>无</td><td>否</td></tr>
+          <tr><td>4</td><td>after_sales</td><td>产品售后</td><td>AS</td><td>无</td><td>无</td><td>是</td></tr>
+          <tr><td>5</td><td>dept_position</td><td>部门岗位</td><td>DP</td><td>无</td><td>无</td><td>否</td></tr>
+        </tbody>
+      </table>
+      <p>工单编号:<code>FF + 前缀 + YYYYMMDD + 4位流水号</code>,流水号按租户 + 类型每日 Redis INCR 递增。</p>
+    </section>
+
+    <section id="sec-6-3">
+      <h2>6.3 工时核算</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>场景 1 · 正常完成</h4>
+          <p>条件:<code>actual ≤ approved</code></p>
+          <p>公式:<strong>credited = approved</strong></p>
+          <p>示例:核定 8h,实际 7h → 计入 8h</p>
+        </div>
+        <div class="card">
+          <h4>场景 2 · 轻度超时</h4>
+          <p>条件:<code>approved &lt; actual ≤ 1.5 × approved</code></p>
+          <p>公式:<strong>credited = 2 × approved − actual</strong></p>
+          <p>示例:核定 8h,实际 10h → 计入 6h</p>
+        </div>
+        <div class="card">
+          <h4>场景 3 · 强制回收</h4>
+          <p>条件:<code>actual &gt; 1.5 × approved</code></p>
+          <p>公式:<strong>credited = 0</strong>,工单回工单池</p>
+          <p>示例:核定 8h,实际 12.1h → 0h + 回收</p>
+        </div>
+        <div class="card">
+          <h4>场景 4 · 抢单超时</h4>
+          <p>条件:60 分钟未扫码开工</p>
+          <p>处罚:<strong>月度扣减 1h</strong>(行为处罚)</p>
+          <p>事务:<code>txn_type=3, hours=-1.0</code></p>
+        </div>
+      </div>
+      <p>月度总工时:<code>monthly = MAX(0, Σcredited − Σpenalty)</code>,不会出现负数。</p>
+    </section>
+
+    <section id="sec-6-4">
+      <h2>6.4 60 分钟开工倒计时</h2>
+      <ul>
+        <li>抢单成功立即启动倒计时(写入 Redis TTL)。</li>
+        <li>30 分钟、10 分钟节点推送提醒(站内信 + 企微/钉钉/飞书)。</li>
+        <li>超时未开工:工单自动回 <code>published(2)</code>,执行人扣减 1h(月度处罚)。</li>
+        <li>急单(priority ≥ 9)同样适用此规则。</li>
+      </ul>
+    </section>
+
+    <section id="sec-6-5">
+      <h2>6.5 强制回收</h2>
+      <ol>
+        <li>系统每分钟扫描 <code>in_progress(4)</code> / <code>rework(6)</code> 工单。</li>
+        <li>当 <code>actual_hours &gt; approved_hours × 1.5</code>,触发回收。</li>
+        <li>状态变更为 <code>published(2)</code>,执行人字段清空,计入工时为 0。</li>
+        <li>记录工时事务 <code>txn_type=4</code>,推送原执行人 + 管理员通知。</li>
+        <li>工单进入工单池等待重新抢单。</li>
+      </ol>
+    </section>
+
+    <section id="sec-6-6">
+      <h2>6.6 质检与返工</h2>
+      <pre><code>报工 → completed(5)
+   ├── 合格(默认或质检通过) → closed(7) [终态,工时计入]
+   ├── 不合格 + rework_seq < 3
+   │     └── rework(6) → 员工继续加工 → 重新报工 → completed(5) (循环)
+   └── 不合格 + rework_seq = 3
+         └── admin_review(9)
+                ├── 报废 → cancelled(8) [终态]
+                └── 让步 → closed(7) [按系数折算工时]</code></pre>
+      <p>每次返工 <code>rework_seq</code> 递增,质检记录关联 4M1E 不良原因分类与处置结果。</p>
+    </section>
+  </section>
+
+  <!-- =================== 第七章 常见场景 =================== -->
+  <section id="sec-7">
+    <h1>第七章 常见业务场景</h1>
+
+    <section id="sec-7-1">
+      <h2>7.1 急单插单</h2>
+      <ol class="steps">
+        <li>管理员创建工单,设置 <code>priority = 9 或 10</code>。</li>
+        <li>系统自动:工单池置顶 + 全员强提醒(企微/钉钉/飞书 + 站内信 + 短信) + AI 排程冲突检测。</li>
+        <li>有冲突时自动重排低优先级工单,推送受影响员工"工单排程调整"通知。</li>
+        <li>急单可<strong>突破抢单持有上限</strong>;管理员也可直接指定执行人(跳过工单池,进入 claimed)。</li>
+      </ol>
+    </section>
+
+    <section id="sec-7-2">
+      <h2>7.2 停工待料</h2>
+      <ul>
+        <li>员工开工/执行中检测到物料不足时,主动上报"停工待料"。</li>
+        <li>系统:<strong>暂停计时</strong>(actual_hours 冻结) + 推送采购员/管理员 + 记录 <code>wait_start_time</code>。</li>
+        <li>物料到货 → 员工确认恢复 → 取消"待料"标记 → 计时恢复。</li>
+        <li>待料工时单独统计(<code>wait_duration</code>),不计入实际工时。</li>
+      </ul>
+    </section>
+
+    <section id="sec-7-3">
+      <h2>7.3 跨天计时与工作日历</h2>
+      <p>工单跨天(如 23:00 → 次日 01:00)时,实际工时<strong>连续计算</strong>,不因跨天分割。需要扣除休息时间必须主动上报"暂停"事件。</p>
+      <p>每个租户可配置 <strong>work_calendar</strong>:周末是否上班、节假日列表、调休上班日。完成周期/超时预警均基于工作日计算:</p>
+      <ul>
+        <li>L1 · 提醒:距 <code>cycle_end</code> 剩余 3 个工作日</li>
+        <li>L2 · 预警:距 <code>cycle_end</code> 剩余 1 个工作日</li>
+        <li>L4 · 升级:超过 <code>cycle_end</code> 3 个工作日</li>
+      </ul>
+    </section>
+
+    <section id="sec-7-4">
+      <h2>7.4 设备维保</h2>
+      <ul>
+        <li><strong>计划维保</strong>:维保计划到期 → 自动创建部门岗位工单 → 发布到工单池。</li>
+        <li><strong>故障报修</strong>:员工上报故障 → 紧急工单指派维保员 → 暂停关联生产工单。</li>
+        <li><strong>维保完成</strong>:维保员报工 → 设备状态恢复 → 关联生产工单恢复 → 通知原执行人。</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- =================== 第八章 运维 =================== -->
+  <section id="sec-8">
+    <h1>第八章 运维与故障排查</h1>
+
+    <section id="sec-8-1">
+      <h2>8.1 服务管理</h2>
+      <pre><code># 全量重建并重启 5 个微服务
+.\deploy\scripts\rebuild-all.ps1
+
+# 单独重建网关 + 用户中心(常用)
+.\deploy\scripts\rebuild-gateway-and-user-center.ps1
+
+# 单独编译某服务
+Set-Location D:\claudecode\feifanMES\services\order-center
+go build -o ../../bin/order-center.exe ./cmd
+go test ./... -cover</code></pre>
+    </section>
+
+    <section id="sec-8-2">
+      <h2>8.2 常见问题</h2>
+      <table>
+        <thead><tr><th>现象</th><th>原因</th><th>解决方案</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>GET /api/v1/users</code> 401 但 <code>/api/v1/dicts</code> 404</td>
+            <td>api-gateway 二进制过旧,未注册字典代理</td>
+            <td>运行 <code>rebuild-api-gateway.ps1</code></td>
+          </tr>
+          <tr>
+            <td>直连 <code>http://[::1]:8001/api/v1/dicts</code> 仍 404</td>
+            <td>user-center 过旧,未注册字典路由</td>
+            <td>运行 <code>rebuild-user-center.ps1</code></td>
+          </tr>
+          <tr>
+            <td>PC 启动后 <code>:8001</code> 不通,但 <code>[::1]:8001</code> 可达</td>
+            <td>Windows 下 IPv4 端口被占用</td>
+            <td>设置 <code>VITE_PROXY_USER_CENTER=http://[::1]:8001</code></td>
+          </tr>
+          <tr>
+            <td>H5 端口冲突</td>
+            <td>5174 被其他进程占用</td>
+            <td>H5 启用 <code>strictPort: true</code>,需关闭占用进程(Playwright baseURL 与之绑定)</td>
+          </tr>
+          <tr>
+            <td>抢单失败:已达持有上限</td>
+            <td>员工持有 5 个未完成工单</td>
+            <td>完成或回收已有工单;急单 priority ≥ 9 可突破</td>
+          </tr>
+          <tr>
+            <td>非法状态转换 400</td>
+            <td>FSM 校验拦截</td>
+            <td>查看工单状态日志,经合法路径转换</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-8-3">
+      <h2>8.3 数据库与种子核对</h2>
+      <pre><code># 1. 部门种子核验
+Get-Content .\deploy\scripts\verify-department-seed.sql | mysql -h 127.0.0.1 -u root -p feifan_mes
+
+# 2. 部门树 API 校验(需登录后复制 Token)
+$env:FEIFAN_API_TOKEN = '&lt;粘贴 token,不带 Bearer 前缀&gt;'
+.\deploy\scripts\verify-dept-tree-api.ps1</code></pre>
+      <p>常用迁移脚本:</p>
+      <ul>
+        <li><code>V2.1__lithium_tenant1_fix_and_seed.sql</code> — 锂电演示租户初始化</li>
+        <li><code>V2.2__sync_root_dept_name_with_tenant.sql</code> — 根部门名同步</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- =================== 第九章 附录 =================== -->
+  <section id="sec-9">
+    <h1>第九章 附录</h1>
+
+    <section id="sec-9-1">
+      <h2>9.1 术语表</h2>
+      <table>
+        <thead><tr><th>术语</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>核定工时 (approved)</td><td>创建工单时设定的标准工时,精度 0.5h</td></tr>
+          <tr><td>实际工时 (actual)</td><td>报工时间 − 开工时间 − 暂停时长,精度 0.1h</td></tr>
+          <tr><td>计入工时 (credited)</td><td>质检通过后计入员工月度的工时</td></tr>
+          <tr><td>抢单持有上限</td><td>单员工同时持有的进行中工单上限,默认 5</td></tr>
+          <tr><td>强制回收阈值</td><td><code>approved × 1.5</code></td></tr>
+          <tr><td>FSM</td><td>Finite State Machine 有限状态机</td></tr>
+          <tr><td>4M1E</td><td>Man / Machine / Material / Method / Environment</td></tr>
+          <tr><td>Outbox</td><td>事务发件箱模式,保证消息一致性</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-9-2">
+      <h2>9.2 关键 API 状态码</h2>
+      <table>
+        <thead><tr><th>状态码</th><th>含义</th><th>典型场景</th></tr></thead>
+        <tbody>
+          <tr><td>200 OK</td><td>成功</td><td>请求被接受</td></tr>
+          <tr><td>400 ILLEGAL_TRANSITION</td><td>非法状态转换</td><td>跳过 FSM 直接改库</td></tr>
+          <tr><td>400 GRAB_LIMIT_EXCEEDED</td><td>超出持有上限</td><td>员工已持 5 单</td></tr>
+          <tr><td>400 SKILL_MISMATCH</td><td>技能不匹配</td><td>抢单技能校验失败</td></tr>
+          <tr><td>401 UNAUTHORIZED</td><td>未认证</td><td>token 缺失/过期</td></tr>
+          <tr><td>403 FORBIDDEN</td><td>权限不足</td><td>角色不允许</td></tr>
+          <tr><td>404 NOT_FOUND</td><td>资源不存在</td><td>路由未注册或对象删除</td></tr>
+          <tr><td>409 CONFLICT</td><td>并发冲突</td><td>抢单乐观锁失败</td></tr>
+          <tr><td>500 INTERNAL</td><td>内部错误</td><td>查看服务日志</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sec-9-3">
+      <h2>9.3 字典体系</h2>
+      <ul>
+        <li>字典由 <strong>user-center</strong> 提供:<code>/api/v1/dicts</code>、<code>/api/v1/dicts/items</code>。</li>
+        <li>PC 端通过 api-gateway 转发,H5 端按需直接读取。</li>
+        <li>常用字典:工单状态、工单类型、优先级、技能分类、<code>MATERIAL_CATEGORY</code> 物料分类、消息类型。</li>
+      </ul>
+    </section>
+
+    <section id="sec-9-4">
+      <h2>9.4 文档与联系</h2>
+      <ul>
+        <li>设计文档:<code>doc/design/</code>(技术方案、UI 规范)</li>
+        <li>代码对齐审查:<code>doc/review/代码对齐审查报告-v5.0.md</code></li>
+        <li>测试体系:<code>doc/testing/README.md</code></li>
+        <li>CodeTour 走读:<code>.cursor/tours/mes-core-alignment.tour</code>(VS Code / Cursor 安装 CodeTour 插件)</li>
+        <li>PRD:<code>PRD-非凡qw小工单系统-v4.0-完整版.md</code>(实际为 V5.0 终极精修版)</li>
+      </ul>
+    </section>
+
+  </section>
+
+  <div class="footer">
+    © 2026 非凡 MES 项目组 · 系统使用手册 V1.0 · 内部公开文档
+  </div>
+
+</main>
+
+</div>
+
+<script>
+  // 滚动时高亮侧边导航当前章节
+  const sections = document.querySelectorAll('section[id]');
+  const sideLinks = document.querySelectorAll('.sidebar a');
+  const linkMap = new Map();
+  sideLinks.forEach(a => linkMap.set(a.getAttribute('href').replace('#',''), a));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      const link = linkMap.get(e.target.id);
+      if (!link) return;
+      if (e.isIntersecting) {
+        sideLinks.forEach(a => a.style.fontWeight = '');
+        link.style.fontWeight = '700';
+        link.style.color = 'var(--primary)';
+        // 自动展开父级 details
+        const parentDetails = link.closest('details');
+        if (parentDetails && !parentDetails.open) parentDetails.open = true;
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

@@ -46,7 +46,7 @@ func (s *DictService) CreateDict(ctx http.Context) error {
 	}
 
 	if err := s.uc.CreateDict(ctx, d); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, d)
@@ -83,7 +83,7 @@ func (s *DictService) UpdateDict(ctx http.Context) error {
 	}
 
 	if err := s.uc.UpdateDict(ctx, d); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -111,7 +111,7 @@ func (s *DictService) GetDict(ctx http.Context) error {
 
 	d, err := s.uc.GetDict(ctx, tenantId, dictCode[0])
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, d)
@@ -135,7 +135,7 @@ func (s *DictService) DeleteDict(ctx http.Context) error {
 	}
 
 	if err := s.uc.DeleteDict(ctx, tenantId, dictCode[0]); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -151,7 +151,7 @@ func (s *DictService) ListDicts(ctx http.Context) error {
 
 	dicts, err := s.uc.ListDicts(ctx, tenantId)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -194,7 +194,7 @@ func (s *DictService) CreateItem(ctx http.Context) error {
 	}
 
 	if err := s.uc.CreateItem(ctx, item); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, item)
@@ -237,7 +237,7 @@ func (s *DictService) UpdateItem(ctx http.Context) error {
 	}
 
 	if err := s.uc.UpdateItem(ctx, item); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -259,7 +259,7 @@ func (s *DictService) GetItem(ctx http.Context) error {
 
 	item, err := s.uc.GetItem(ctx, id)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, item)
@@ -277,7 +277,7 @@ func (s *DictService) DeleteItem(ctx http.Context) error {
 	}
 
 	if err := s.uc.DeleteItem(ctx, id); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -295,7 +295,7 @@ func (s *DictService) ListItems(ctx http.Context) error {
 
 	items, err := s.uc.ListItems(ctx, tenantId, dictCode)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -320,7 +320,7 @@ func (s *DictService) BatchGetItems(ctx http.Context) error {
 
 	result, err := s.uc.BatchGetItems(ctx, tenantId, dictCodes)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

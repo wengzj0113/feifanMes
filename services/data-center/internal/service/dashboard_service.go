@@ -26,7 +26,9 @@ func (s *DashboardService) HandleGetDashboardSummary(w http.ResponseWriter, r *h
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, http.StatusOK, summary)
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"data": summary,
+	})
 }
 
 // HandleGetTodayStats handles GET /api/v1/data/dashboard/today

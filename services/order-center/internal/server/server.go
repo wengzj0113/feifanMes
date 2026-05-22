@@ -33,6 +33,7 @@ func NewHTTPServer(
 	mux.HandleFunc("GET /api/v1/order/orders/", orderSvc.HandleGet)
 	mux.HandleFunc("PUT /api/v1/order/orders/", orderSvc.HandleUpdate)
 	mux.HandleFunc("POST /api/v1/order/orders/", orderSvc.HandleTransition)
+	mux.HandleFunc("DELETE /api/v1/order/orders/", orderSvc.HandleDelete)
 	mux.HandleFunc("POST /api/v1/order/orders/{id}/grab", orderSvc.HandleGrab)
 	mux.HandleFunc("GET /api/v1/order/orders/{id}/status-logs", orderSvc.HandleStatusLogs)
 	mux.HandleFunc("POST /api/v1/order/orders/report", orderSvc.HandleSimpleReport)
@@ -54,11 +55,12 @@ func NewHTTPServer(
 	// Inspections
 	mux.HandleFunc("POST /api/v1/order/inspections", inspectionSvc.HandleCreate)
 	mux.HandleFunc("GET /api/v1/order/inspections", inspectionSvc.HandleList)
-	mux.HandleFunc("POST /api/v1/order/inspections/qc-pass/", inspectionSvc.HandleQCPass)
-	mux.HandleFunc("POST /api/v1/order/inspections/qc-fail/", inspectionSvc.HandleQCFail)
-	mux.HandleFunc("POST /api/v1/order/inspections/admin-review/", inspectionSvc.HandleAdminReview)
-	mux.HandleFunc("POST /api/v1/order/inspections/inspect/", inspectionSvc.HandleInspect)
-	mux.HandleFunc("POST /api/v1/order/inspections/review/", inspectionSvc.HandleReview)
+	// Wildcard paths so URLs match handlers that parse …/inspections/{id}/qc-pass (see inspection_service path trimming).
+	mux.HandleFunc("POST /api/v1/order/inspections/{id}/qc-pass", inspectionSvc.HandleQCPass)
+	mux.HandleFunc("POST /api/v1/order/inspections/{id}/qc-fail", inspectionSvc.HandleQCFail)
+	mux.HandleFunc("POST /api/v1/order/inspections/{id}/admin-review", inspectionSvc.HandleAdminReview)
+	mux.HandleFunc("POST /api/v1/order/inspections/{id}/inspect", inspectionSvc.HandleInspect)
+	mux.HandleFunc("POST /api/v1/order/inspections/{id}/review", inspectionSvc.HandleReview)
 
 	// Hours
 	mux.HandleFunc("POST /api/v1/order/hours", hoursSvc.HandleRecord)

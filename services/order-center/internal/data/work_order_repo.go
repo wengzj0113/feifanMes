@@ -44,6 +44,10 @@ type workOrderModel struct {
 	ForceRecycleAt    *time.Time `gorm:"column:force_recycle_at;type:datetime;index:idx_force_recycle"`
 	CreatedBy         int64      `gorm:"column:created_by;type:bigint;not null;index:idx_created_by"`
 	Version           int32      `gorm:"column:version;type:int;default:0"`
+	RouteBatchID      string     `gorm:"column:route_batch_id;type:varchar(64)"`
+	RouteID           int64      `gorm:"column:route_id;type:bigint"`
+	RouteStepSeq      int        `gorm:"column:route_step_seq;type:int"`
+	MachineUnitIndex  *int       `gorm:"column:machine_unit_index;type:int"`
 	CreatedAt         time.Time  `gorm:"column:created_at;type:datetime;autoCreateTime"`
 	UpdatedAt         time.Time  `gorm:"column:updated_at;type:datetime;autoUpdateTime"`
 }
@@ -86,6 +90,10 @@ func (m *workOrderModel) toDomain() *biz.WorkOrder {
 		TotalPauseSeconds: m.TotalPauseSeconds,
 		CreatedBy:         m.CreatedBy,
 		Version:           m.Version,
+		RouteBatchID:      m.RouteBatchID,
+		RouteID:           m.RouteID,
+		RouteStepSeq:      m.RouteStepSeq,
+		MachineUnitIndex:  m.MachineUnitIndex,
 		CreatedAt:         m.CreatedAt,
 		UpdatedAt:         m.UpdatedAt,
 	}
@@ -125,6 +133,10 @@ func fromDomainWorkOrder(o *biz.WorkOrder) *workOrderModel {
 		TotalPauseSeconds: o.TotalPauseSeconds,
 		CreatedBy:         o.CreatedBy,
 		Version:           o.Version,
+		RouteBatchID:      o.RouteBatchID,
+		RouteID:           o.RouteID,
+		RouteStepSeq:      o.RouteStepSeq,
+		MachineUnitIndex:  o.MachineUnitIndex,
 		CreatedAt:         o.CreatedAt,
 		UpdatedAt:         o.UpdatedAt,
 	}
@@ -254,4 +266,17 @@ func (r *workOrderRepo) IncrementGrabCount(ctx context.Context, id int64) error 
 
 func (r *workOrderRepo) UpdateOrderFields(ctx context.Context, id int64, fields map[string]interface{}) error {
 	return r.data.DB(ctx).Model(&workOrderModel{}).Where("id = ?", id).Updates(fields).Error
+}
+
+func (r *workOrderRepo) ListByRouteBatch(ctx context.Context, tenantID int64, batch string) ([]*biz.WorkOrder, error) {
+	var models []workOrderModel
+	err := r.data.DB(ctx).Where("tenant_id = ? AND route_batch_id = ?", tenantID, batch).Find(&models).Error
+	if err != nil {
+		return nil, fmt.Errorf("list by route batch: %w", err)
+	}
+	orders := make([]*biz.WorkOrder, 0, len(models))
+	for i := range models {
+		orders = append(orders, models[i].toDomain())
+	}
+	return orders, nil
 }

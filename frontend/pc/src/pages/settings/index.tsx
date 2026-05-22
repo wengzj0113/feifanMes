@@ -24,7 +24,7 @@ const SettingsPage: React.FC = () => {
         setTenantInfo(res.data ?? {});
         tenantForm.setFieldsValue(res.data ?? {});
       } catch {
-        console.warn('[settings] fetch tenant info failed');
+        // fetch tenant info failed
       } finally {
         setLoading(false);
       }

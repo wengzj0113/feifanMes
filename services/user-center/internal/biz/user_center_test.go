@@ -47,6 +47,7 @@ func (m *mockUserRepo) ResetPassword(ctx context.Context, userId int64, password
 type mockRoleRepo struct {
 	CreateFn          func(ctx context.Context, r *Role) error
 	UpdateFn          func(ctx context.Context, r *Role) error
+	DeleteFn          func(ctx context.Context, id int64) error
 	FindByCodeFn      func(ctx context.Context, tenantId int64, roleCode string) (*Role, error)
 	ListFn            func(ctx context.Context, tenantId int64, page, pageSize int32) ([]*Role, int32, error)
 	AssignRoleFn      func(ctx context.Context, userId int64, roleCode string, tenantId int64) error
@@ -59,6 +60,7 @@ type mockRoleRepo struct {
 
 func (m *mockRoleRepo) Create(ctx context.Context, r *Role) error { return m.CreateFn(ctx, r) }
 func (m *mockRoleRepo) Update(ctx context.Context, r *Role) error { return m.UpdateFn(ctx, r) }
+func (m *mockRoleRepo) Delete(ctx context.Context, id int64) error { return m.DeleteFn(ctx, id) }
 func (m *mockRoleRepo) FindByCode(ctx context.Context, tenantId int64, roleCode string) (*Role, error) { return m.FindByCodeFn(ctx, tenantId, roleCode) }
 func (m *mockRoleRepo) List(ctx context.Context, tenantId int64, page, pageSize int32) ([]*Role, int32, error) { return m.ListFn(ctx, tenantId, page, pageSize) }
 func (m *mockRoleRepo) AssignRole(ctx context.Context, userId int64, roleCode string, tenantId int64) error { return m.AssignRoleFn(ctx, userId, roleCode, tenantId) }

@@ -61,7 +61,7 @@ func (s *UserService) Create(ctx http.Context) error {
 	}
 
 	if err := s.uc.Create(ctx, u); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, &CreateUserResponse{
@@ -111,7 +111,7 @@ func (s *UserService) Update(ctx http.Context) error {
 	}
 
 	if err := s.uc.Update(ctx, u); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -133,7 +133,7 @@ func (s *UserService) Get(ctx http.Context) error {
 
 	u, err := s.uc.Get(ctx, id)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	// Never expose password hash
@@ -163,7 +163,7 @@ func (s *UserService) List(ctx http.Context) error {
 
 	users, total, err := s.uc.List(ctx, tenantId, deptId, page, pageSize)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	// Never expose password hashes
@@ -172,10 +172,14 @@ func (s *UserService) List(ctx http.Context) error {
 	}
 
 	return ctx.Result(200, map[string]interface{}{
-		"total": total,
-		"page":  page,
-		"limit": pageSize,
-		"data": users,
+		"code":    0,
+		"message": "",
+		"data": map[string]interface{}{
+			"data":  users,
+			"total": total,
+			"page":  page,
+			"limit": pageSize,
+		},
 	})
 }
 
@@ -201,7 +205,7 @@ func (s *UserService) ResetPassword(ctx http.Context) error {
 	}
 
 	if err := s.uc.ResetPassword(ctx, id, req.Password); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

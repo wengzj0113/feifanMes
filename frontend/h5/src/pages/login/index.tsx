@@ -29,7 +29,7 @@ const LoginPage: React.FC = () => {
           role: profile.roles?.[0],
         });
       } catch {
-        console.warn('[login] getProfile failed after login');
+        // getProfile failed after login
       }
       Toast.show({ content: '登录成功', position: 'center' });
       navigate('/pool', { replace: true });
@@ -144,6 +144,7 @@ const LoginPage: React.FC = () => {
             type="submit"
             size="large"
             loading={loading}
+            data-testid="h5-login-submit"
             style={{
               height: '52px',
               fontSize: '18px',
@@ -164,6 +165,7 @@ const LoginPage: React.FC = () => {
           fill="none"
           size="small"
           onClick={handleDemoLogin}
+          data-testid="h5-login-demo"
           style={{ fontSize: '13px', color: '#1677ff' }}
         >
           体验登录

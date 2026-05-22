@@ -151,28 +151,28 @@ export interface ApiResponse<T = unknown> {
 // Dictionary types
 export interface Dictionary {
   id: number;
-  tenant_id: number;
-  dict_code: string;
-  dict_name: string;
+  tenantId: number;
+  dictCode: string;
+  dictName: string;
   description: string;
   status: number;
   version: number;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface DictionaryItem {
   id: number;
-  tenant_id: number;
-  dict_code: string;
-  item_code: string;
-  item_name: string;
-  item_value: string;
-  sort_order: number;
-  parent_code: string;
+  tenantId: number;
+  dictCode: string;
+  itemCode: string;
+  itemName: string;
+  itemValue: string;
+  sortOrder: number;
+  parentCode: string;
   status: number;
   ext: Record<string, unknown> | null;
   version: number;
-  created_at: string;
-  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
 }

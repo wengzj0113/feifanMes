@@ -22,7 +22,7 @@ const NotificationPage: React.FC = () => {
       const res = await notificationApi.list({ page: 1, limit: 50 });
       setNotifications(res.items || []);
     } catch {
-      console.warn('[notification] list fetch failed');
+      // list fetch failed
     } finally {
       setLoading(false);
     }
@@ -40,7 +40,7 @@ const NotificationPage: React.FC = () => {
           prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
         );
       } catch {
-        console.warn('[notification] mark read failed');
+        // mark read failed
       }
     }
   };
@@ -51,7 +51,7 @@ const NotificationPage: React.FC = () => {
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       Toast.show({ content: '全部已读', position: 'center' });
     } catch {
-      console.warn('[notification] read-all failed');
+      // read-all failed
     }
   };
 

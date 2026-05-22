@@ -34,9 +34,9 @@ const (
 
 // InspectionStatus constants.
 const (
-	InspectionStatusPending = 0
-	InspectionStatusDone    = 1
-	InspectionStatusAdmin   = 2
+	InspectionStatusPending = 1
+	InspectionStatusDone    = 2
+	InspectionStatusAdmin   = 3
 )
 
 // InspectionUsecase handles quality inspection business logic.
@@ -76,6 +76,17 @@ func (uc *InspectionUsecase) Create(ctx context.Context, i *Inspection) error {
 	return uc.inspectionRepo.Create(ctx, i)
 }
 
+// List lists all inspections with optional status filter.
+func (uc *InspectionUsecase) List(ctx context.Context, tenantID int64, page, pageSize int32, status string) ([]*Inspection, int32, error) {
+	if page < 1 {
+		page = 1
+	}
+	if pageSize < 1 || pageSize > 100 {
+		pageSize = 20
+	}
+	return uc.inspectionRepo.List(ctx, tenantID, page, pageSize, status)
+}
+
 // ListByOrderID lists inspections for a work order.
 func (uc *InspectionUsecase) ListByOrderID(ctx context.Context, orderID int64, page, pageSize int32) ([]*Inspection, int32, error) {
 	if page < 1 {
@@ -85,6 +96,11 @@ func (uc *InspectionUsecase) ListByOrderID(ctx context.Context, orderID int64, p
 		pageSize = 20
 	}
 	return uc.inspectionRepo.ListByOrderID(ctx, orderID, page, pageSize)
+}
+
+// FindByID returns an inspection by its ID.
+func (uc *InspectionUsecase) FindByID(ctx context.Context, id int64) (*Inspection, error) {
+	return uc.inspectionRepo.FindByID(ctx, id)
 }
 
 // QCPass handles QC pass: creates a pass inspection record and transitions
@@ -182,7 +198,7 @@ func (uc *InspectionUsecase) recordHoursForQC(ctx context.Context, orderID, insp
 	}
 
 	if uc.hoursUsecase != nil {
-		return uc.hoursUsecase.Record(ctx, h)
+		_ = uc.hoursUsecase.Record(ctx, h) // non-blocking: hours failure must not block QC pass
 	}
 	return nil
 }

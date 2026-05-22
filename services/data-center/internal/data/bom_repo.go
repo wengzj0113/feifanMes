@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"feifanMES/services/data-center/internal/biz"
-	"gorm.io/gorm"
 )
 
 type bomRepo struct {
@@ -17,12 +16,12 @@ func NewBOMRepo(data *Data) biz.BOMRepo {
 }
 
 func (r *bomRepo) Create(ctx context.Context, b *biz.BOM) error {
-	return r.data.DB(ctx).Create(b).Error
+	return r.data.DB.Create(b).Error
 }
 
 func (r *bomRepo) GetByProductID(ctx context.Context, tenantID, productID int64) ([]*biz.BOM, error) {
 	var boms []*biz.BOM
-	err := r.data.DB(ctx).Where("tenant_id = ? AND product_id = ?", tenantID, productID).Find(&boms).Error
+	err := r.data.DB.Where("tenant_id = ? AND product_id = ?", tenantID, productID).Find(&boms).Error
 	if err != nil {
 		return nil, fmt.Errorf("get bom by product: %w", err)
 	}
@@ -38,10 +37,10 @@ func (r *bomRepo) List(ctx context.Context, tenantID int64, page, pageSize int32
 	}
 
 	var total int64
-	r.data.DB(ctx).Model(&biz.BOM{}).Where("tenant_id = ?", tenantID).Count(&total)
+	r.data.DB.Model(&biz.BOM{}).Where("tenant_id = ?", tenantID).Count(&total)
 
 	var boms []*biz.BOM
-	err := r.data.DB(ctx).Where("tenant_id = ?", tenantID).
+	err := r.data.DB.Where("tenant_id = ?", tenantID).
 		Offset(int((page - 1) * pageSize)).
 		Limit(int(pageSize)).
 		Find(&boms).Error

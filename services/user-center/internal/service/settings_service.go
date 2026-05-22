@@ -29,7 +29,7 @@ func (s *SettingsService) GetTenant(ctx http.Context) error {
 
 	t, err := s.tenantUC.Get(ctx, tenantID)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, t)
@@ -57,7 +57,7 @@ func (s *SettingsService) UpdateTenant(ctx http.Context) error {
 	}
 
 	if err := s.tenantUC.Update(ctx, t); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -86,7 +86,7 @@ func (s *SettingsService) UpdateProfile(ctx http.Context) error {
 	}
 
 	if err := s.userUC.Update(ctx, u); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -108,7 +108,7 @@ func (s *SettingsService) ChangePassword(ctx http.Context) error {
 	}
 
 	if err := s.userUC.ChangePassword(ctx, req.UserID, req.OldPassword, req.NewPassword); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

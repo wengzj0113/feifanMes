@@ -2,7 +2,6 @@ package biz
 
 import (
 	"context"
-	"time"
 )
 
 // PoolOrder represents a work order as displayed in the grab pool.
@@ -99,9 +98,4 @@ func (uc *PoolUsecase) recordPenalty(ctx context.Context, order *WorkOrder) {
 	// Left as hook for full integration with hours service.
 }
 
-// recordPenalty is a helper to record deduction when recycling (PRD 14.1).
-func (uc *PoolUsecase) recordPenalty(ctx context.Context, order *WorkOrder) {
-	// Would call HoursUsecase.Record with TransType = HoursTypePenalty, PenaltyHours = 1.0
-	// Left as extension point for full integration.
-}
 

@@ -39,6 +39,8 @@ export interface WorkOrder {
   canGrab?: boolean;
   canReport?: boolean;
   canStart?: boolean;
+  /** 后端 priority 数值 1–10，用于工单池展示 */
+  priorityNum?: number;
 }
 
 export type WorkOrderStatus =

@@ -63,15 +63,16 @@ func NewHTTPServer(
 	r.Handle(httpnet.MethodGet, "/", rs.List)
 	r.Handle(httpnet.MethodPost, "/", rs.Create)
 	r.Handle(httpnet.MethodPut, "/{id}", rs.Update)
+	r.Handle(httpnet.MethodDelete, "/{id}", rs.Delete)
 
 	// Department routes
 	r = srv.Route("/api/v1/depts")
 	r.Handle(httpnet.MethodGet, "/tree", ds.Tree)
 	r.Handle(httpnet.MethodGet, "/", ds.List)
 	r.Handle(httpnet.MethodPost, "/", ds.Create)
-	r.Handle(httpnet.MethodGet, "/{id}", ds.Get)
-	r.Handle(httpnet.MethodPut, "/{id}", ds.Update)
-	r.Handle(httpnet.MethodDelete, "/{id}", ds.Delete)
+	r.Handle(httpnet.MethodGet, "/{id:[0-9]+}", ds.Get)
+	r.Handle(httpnet.MethodPut, "/{id:[0-9]+}", ds.Update)
+	r.Handle(httpnet.MethodDelete, "/{id:[0-9]+}", ds.Delete)
 
 	// Skill routes
 	r = srv.Route("/api/v1/skills")

@@ -55,7 +55,7 @@ func (s *DeptService) Create(ctx http.Context) error {
 	}
 
 	if err := s.uc.Create(ctx, d); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, d)
@@ -106,7 +106,7 @@ func (s *DeptService) Update(ctx http.Context) error {
 	}
 
 	if err := s.uc.Update(ctx, d); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -127,7 +127,7 @@ func (s *DeptService) Delete(ctx http.Context) error {
 	}
 
 	if err := s.uc.Delete(ctx, id); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -149,7 +149,7 @@ func (s *DeptService) Get(ctx http.Context) error {
 
 	d, err := s.uc.Get(ctx, id)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, d)
@@ -162,7 +162,7 @@ func (s *DeptService) List(ctx http.Context) error {
 
 	depts, err := s.uc.List(ctx, tenantId)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -177,7 +177,7 @@ func (s *DeptService) Tree(ctx http.Context) error {
 
 	tree, err := s.uc.Tree(ctx, tenantId)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

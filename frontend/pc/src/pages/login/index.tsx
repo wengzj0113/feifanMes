@@ -47,6 +47,7 @@ const LoginPage: React.FC = () => {
           <Text type="secondary">制造执行管理系统</Text>
         </div>
         <Form
+          data-testid="login-form"
           name="login"
           onFinish={onFinish}
           size="large"
@@ -56,22 +57,22 @@ const LoginPage: React.FC = () => {
             name="tenantCode"
             rules={[{ required: true, message: '请输入租户编码' }]}
           >
-            <Input prefix={<BankOutlined />} placeholder="租户编码" />
+            <Input prefix={<BankOutlined />} placeholder="租户编码" data-testid="login-input-tenant" />
           </Form.Item>
           <Form.Item
             name="username"
             rules={[{ required: true, message: '请输入用户名' }]}
           >
-            <Input prefix={<UserOutlined />} placeholder="用户名" />
+            <Input prefix={<UserOutlined />} placeholder="用户名" data-testid="login-input-username" />
           </Form.Item>
           <Form.Item
             name="password"
             rules={[{ required: true, message: '请输入密码' }]}
           >
-            <Input.Password prefix={<LockOutlined />} placeholder="密码" />
+            <Input.Password prefix={<LockOutlined />} placeholder="密码" data-testid="login-input-password" />
           </Form.Item>
           <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading} block>
+            <Button type="primary" htmlType="submit" loading={loading} block data-testid="login-submit">
               登 录
             </Button>
           </Form.Item>

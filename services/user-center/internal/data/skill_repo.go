@@ -24,7 +24,10 @@ func NewSkillRepo(data *Data, logger log.Logger) biz.SkillRepo {
 }
 
 func (r *skillRepo) Create(ctx context.Context, s *biz.Skill) error {
-	return r.data.DB.WithContext(ctx).Create(s).Error
+	return wrapDuplicateError(
+		r.data.DB.WithContext(ctx).Create(s).Error,
+		biz.ErrSkillCodeExists,
+	)
 }
 
 func (r *skillRepo) Update(ctx context.Context, s *biz.Skill) error {

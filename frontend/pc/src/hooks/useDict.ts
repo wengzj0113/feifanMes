@@ -41,14 +41,14 @@ export function useDict(dictCode: string | null) {
   }, [fetchItems]);
 
   const getItemName = (code: string): string =>
-    items.find((i) => i.item_code === code)?.item_name ?? code;
+    items.find((i) => i.itemCode === code)?.itemName ?? code;
 
   const getItemValue = (code: string): string =>
-    items.find((i) => i.item_code === code)?.item_value ?? code;
+    items.find((i) => i.itemCode === code)?.itemValue ?? code;
 
   const options = items
     .filter((i) => i.status === 1)
-    .map((i) => ({ value: i.item_code, label: i.item_name }));
+    .map((i) => ({ value: i.itemCode, label: i.itemName }));
 
   return { items, loading, getItemName, getItemValue, options, refresh: fetchItems };
 }

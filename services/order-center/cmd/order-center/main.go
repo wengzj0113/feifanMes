@@ -46,7 +46,7 @@ func main() {
 	inspectionSvc := biz.NewInspectionUsecase(inspectionRepo, orderRepo, stateMachine, hoursUsecase)
 	hoursSvc := biz.NewHoursUsecase(hoursRepo, orderRepo)
 
-	orderHTTPService := svc.NewWorkOrderService(workOrderSvc, grabSvc, poolSvc, reportSvc)
+	orderHTTPService := svc.NewWorkOrderService(workOrderSvc, grabSvc, poolSvc, reportSvc, hoursUsecase)
 	inspectionHTTPService := svc.NewInspectionService(inspectionSvc)
 	hoursHTTPService := svc.NewHoursService(hoursSvc)
 

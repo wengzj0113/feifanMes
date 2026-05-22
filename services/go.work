@@ -6,4 +6,5 @@ use (
 	./order-center
 	./notification-center
 	./data-center
+	./process-engine
 )

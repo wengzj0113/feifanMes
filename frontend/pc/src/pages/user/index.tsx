@@ -4,7 +4,9 @@ import {
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, KeyOutlined, UserOutlined } from '@ant-design/icons';
 import type { User, Role } from '@/types';
-import { userApi, roleApi } from '@/services/api';
+import http, { userApi } from '@/services/api';
+import { mapRoleFromApi } from '@/utils/mapRoleFromApi';
+import { getStoredTenantId } from '@/utils/authTenant';
 import { formatDateTime } from '@/utils/helpers';
 
 const UserPage: React.FC = () => {
@@ -46,10 +48,23 @@ const UserPage: React.FC = () => {
 
   const fetchRoles = async () => {
     try {
-      const res = await roleApi.list();
-      if (!cancelledRef.current) setRoles(res.data ?? []);
+      const tenantId = getStoredTenantId();
+      const res = await http.get('/roles', {
+        params: {
+          pageSize: 100,
+          ...(tenantId ? { tenant_id: tenantId } : {}),
+        },
+      });
+      const body = res.data as Record<string, unknown>;
+      const rawList = Array.isArray(body.roles)
+        ? body.roles
+        : Array.isArray(body.data)
+          ? body.data
+          : [];
+      const list = (rawList as Record<string, unknown>[]).map(mapRoleFromApi);
+      if (!cancelledRef.current) setRoles(list);
     } catch {
-      console.warn('[user] fetchRoles failed');
+      // fetchRoles failed
     }
   };
 
@@ -84,8 +99,9 @@ const UserPage: React.FC = () => {
       }
       setModalOpen(false);
       fetchData();
-    } catch {
-      message.error(editingUser ? '更新失败' : '创建失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || (editingUser ? '更新失败' : '创建失败'));
     } finally {
       setSubmitting(false);
     }
@@ -96,8 +112,9 @@ const UserPage: React.FC = () => {
       await userApi.delete(id);
       message.success('删除成功');
       fetchData();
-    } catch {
-      message.error('删除失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '删除失败');
     }
   };
 
@@ -110,8 +127,9 @@ const UserPage: React.FC = () => {
       setPasswordModalOpen(false);
       setResetPwd('');
       setResetPwdUserId(null);
-    } catch {
-      message.error('密码重置失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '密码重置失败');
     } finally {
       setSubmitting(false);
     }

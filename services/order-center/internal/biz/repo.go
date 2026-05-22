@@ -12,9 +12,11 @@ var (
 	ErrConditionNotMet     = errors.New("transition condition not met")
 	ErrConcurrentModify    = errors.New("concurrent modification detected")
 	ErrGrabConflict        = errors.New("order already grabbed by another user")
-	ErrInvalidInput        = errors.New("invalid input")
-	ErrOrderNotInPool      = errors.New("order is not available in the pool")
-	ErrGrabDeadlineExceeded = errors.New("grab deadline exceeded")
+	ErrInvalidInput          = errors.New("invalid input")
+	ErrOrderNotInPool        = errors.New("order is not available in the pool")
+	ErrGrabDeadlineExceeded  = errors.New("grab deadline exceeded")
+	ErrProductRouteNotFound  = errors.New("product route not found")
+	ErrEquipmentPresetNotFound = errors.New("equipment preset not found")
 	ErrInspectionRequired  = errors.New("inspection is required before closing")
 )
 
@@ -35,6 +37,7 @@ type OrderRepo interface {
 	BeginTx(ctx context.Context) (context.Context, Tx, error)
 	IncrementGrabCount(ctx context.Context, id int64) error
 	UpdateOrderFields(ctx context.Context, id int64, fields map[string]interface{}) error
+	ListByRouteBatch(ctx context.Context, tenantID int64, batch string) ([]*WorkOrder, error)
 }
 
 // StatusLogRepo defines the repository interface for status change logs.
@@ -61,7 +64,9 @@ type GrabRecordRepo interface {
 // InspectionRepo defines the repository interface for quality inspections.
 type InspectionRepo interface {
 	Create(ctx context.Context, i *Inspection) error
+	FindByID(ctx context.Context, id int64) (*Inspection, error)
 	ListByOrderID(ctx context.Context, orderID int64, page, pageSize int32) ([]*Inspection, int32, error)
+	List(ctx context.Context, tenantID int64, page, pageSize int32, status string) ([]*Inspection, int32, error)
 }
 
 // HoursRepo defines the repository interface for work hours.

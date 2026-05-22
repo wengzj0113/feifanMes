@@ -2,6 +2,7 @@ package data
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	"feifanMES/services/user-center/internal/biz"
@@ -114,4 +115,17 @@ func NewData(c *conf.Data, logger log.Logger) (*Data, func(), error) {
 		sqlDB.Close()
 	}
 	return d, cleanup, nil
+}
+
+// wrapDuplicateError converts a MySQL duplicate key error (1062) into a domain error.
+// Returns the original error if it's not a duplicate key violation.
+func wrapDuplicateError(err error, domainErr error) error {
+	if err == nil {
+		return nil
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "Error 1062") || strings.Contains(msg, "Duplicate entry") {
+		return domainErr
+	}
+	return err
 }

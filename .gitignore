@@ -1,0 +1,38 @@
+# --- OS ---
+*.exe~
+*.exe
+*.log
+Thumbs.db
+.DS_Store
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# --- Go ---
+*.exe
+*.exe~
+*.test
+*.out
+bin/
+services/**/bin/
+services/**/*.exe
+services/**/*.exe~
+services/**/backend.log
+services/**/frontend.log
+
+# --- Node ---
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# --- Project specific ---
+deploy/logs/
+.claude/
+.cursor/debug-*.log

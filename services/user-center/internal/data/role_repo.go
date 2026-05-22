@@ -24,7 +24,10 @@ func NewRoleRepo(data *Data, logger log.Logger) biz.RoleRepo {
 }
 
 func (r *roleRepo) Create(ctx context.Context, role *biz.Role) error {
-	return r.data.DB.WithContext(ctx).Create(role).Error
+	return wrapDuplicateError(
+		r.data.DB.WithContext(ctx).Create(role).Error,
+		biz.ErrRoleCodeExists,
+	)
 }
 
 func (r *roleRepo) Update(ctx context.Context, role *biz.Role) error {
@@ -36,6 +39,17 @@ func (r *roleRepo) Update(ctx context.Context, role *biz.Role) error {
 			"permissions": role.Permissions,
 			"status":      role.Status,
 		})
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *roleRepo) Delete(ctx context.Context, id int64) error {
+	result := r.data.DB.WithContext(ctx).Delete(&biz.Role{}, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -97,11 +111,11 @@ func (r *roleRepo) RevokeRole(ctx context.Context, userId int64, roleCode string
 func (r *roleRepo) FindUserRoles(ctx context.Context, userId int64) ([]*biz.Role, error) {
 	var roles []*biz.Role
 	err := r.data.DB.WithContext(ctx).
-		Table("roles").
-		Joins("JOIN user_roles ON user_roles.role_code = roles.role_code AND user_roles.tenant_id = roles.tenant_id").
+		Table("role").
+		Joins("JOIN user_roles ON user_roles.role_code = role.role_code AND user_roles.tenant_id = role.tenant_id").
 		Where("user_roles.user_id = ?", userId).
-		Where("roles.deleted_at IS NULL").
-		Select("roles.*").
+		Where("role.deleted_at IS NULL").
+		Select("role.*").
 		Find(&roles).Error
 	if err != nil {
 		return nil, err
@@ -128,11 +142,11 @@ func (r *roleRepo) UnbindDeptRole(ctx context.Context, tenantId int64, deptId in
 func (r *roleRepo) ListDeptRoles(ctx context.Context, deptId int64) ([]*biz.Role, error) {
 	var roles []*biz.Role
 	err := r.data.DB.WithContext(ctx).
-		Table("roles").
-		Joins("JOIN dept_role ON dept_role.role_code = roles.role_code AND dept_role.tenant_id = roles.tenant_id").
+		Table("role").
+		Joins("JOIN dept_role ON dept_role.role_code = role.role_code AND dept_role.tenant_id = role.tenant_id").
 		Where("dept_role.dept_id = ?", deptId).
-		Where("roles.deleted_at IS NULL").
-		Select("roles.*").
+		Where("role.deleted_at IS NULL").
+		Select("role.*").
 		Find(&roles).Error
 	if err != nil {
 		return nil, err

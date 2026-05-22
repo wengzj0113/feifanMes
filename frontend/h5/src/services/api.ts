@@ -61,14 +61,19 @@ const STATUS_STRING_TO_NUMBER: Record<string, number | undefined> = {
 
 function mapOrder(raw: Record<string, unknown>): WorkOrder {
   const statusNum = Number(raw.status) || 1;
+  const priorityNum = Number(raw.priority ?? raw.priority_num ?? 5);
+  const priorityBand: WorkOrder['priority'] =
+    priorityNum >= 9 ? 'critical' : priorityNum >= 7 ? 'high' : priorityNum >= 4 ? 'medium' : 'low';
+  const orderType: WorkOrder['orderType'] =
+    priorityNum >= 9 ? 'urgent' : statusNum === 6 ? 'rework' : 'normal';
   return {
     id: Number(raw.id),
     orderNo: String(raw.order_no || ''),
     title: String(raw.title || ''),
     description: String(raw.description || ''),
-    orderType: 'normal',
+    orderType,
     status: STATUS_NUMBER_TO_STRING[statusNum] || 'pending',
-    priority: 'medium',
+    priority: priorityBand,
     quantity: Number(raw.plan_qty || raw.quantity || 0),
     completedQty: Number(raw.completed_qty || raw.completedQty || 0),
     scrapQty: Number(raw.scrapped_qty || raw.scrapQty || 0),
@@ -85,6 +90,7 @@ function mapOrder(raw: Record<string, unknown>): WorkOrder {
     canGrab: statusNum === 2,
     canStart: statusNum === 3,
     canReport: statusNum === 4 || statusNum === 6,
+    priorityNum,
   };
 }
 
@@ -206,7 +212,7 @@ export const scanApi = {
 // Notifications
 export const notificationApi = {
   list: (params?: { page?: number; limit?: number }) =>
-    api.get<PaginatedResponse<Notification>>('/notifications', { params }).then((r) => r.data),
+    api.get<PaginatedResponse<Notification>>('/notifications', { params: { page: params?.page, page_size: params?.limit } }).then((r) => r.data),
   read: (id: number) => api.post(`/notifications/${id}/read`).then((r) => r.data),
   readAll: () => api.post('/notifications/read-all').then((r) => r.data),
   unreadCount: () => api.get<{ count: number }>('/notifications/unread-count').then((r) => r.data),

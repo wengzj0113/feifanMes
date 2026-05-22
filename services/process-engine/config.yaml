@@ -1,0 +1,16 @@
+server:
+  http:
+    addr: 0.0.0.0:8005
+  grpc:
+    addr: 0.0.0.0:9005
+database:
+  driver: mysql
+  source: root:root123@tcp(127.0.0.1:3306)/feifan_mes?charset=utf8mb4&parseTime=True&loc=Local
+redis:
+  addr: localhost:6379
+  password: ""
+  db: 0
+service:
+  order_center_url: "http://localhost:8002"
+  data_center_url: "http://localhost:8004"
+  notification_center_url: "http://localhost:8003"

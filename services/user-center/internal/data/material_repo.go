@@ -25,7 +25,10 @@ func NewMaterialRepo(data *Data, logger log.Logger) biz.MaterialRepo {
 }
 
 func (r *materialRepo) Create(ctx context.Context, m *biz.Material) error {
-	return r.data.DB.WithContext(ctx).Create(m).Error
+	return wrapDuplicateError(
+		r.data.DB.WithContext(ctx).Create(m).Error,
+		biz.ErrMaterialCodeExists,
+	)
 }
 
 func (r *materialRepo) Update(ctx context.Context, m *biz.Material) error {

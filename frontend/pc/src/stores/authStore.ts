@@ -33,7 +33,7 @@ export const useAuthStore = create<AuthState>()(
           const user = await authApi.me();
           set({ user });
         } catch {
-          console.warn('[auth] fetch me after login failed');
+          // fetch me after login failed
         }
       },
 
@@ -63,7 +63,7 @@ export const useAuthStore = create<AuthState>()(
           const user = await authApi.me();
           set({ user });
         } catch {
-          console.warn('[auth] refreshUser failed');
+          // refreshUser failed
         }
       },
     }),

@@ -27,6 +27,7 @@ type RoleRepo interface {
 	Update(ctx context.Context, r *Role) error
 	FindByCode(ctx context.Context, tenantId int64, roleCode string) (*Role, error)
 	List(ctx context.Context, tenantId int64, page, pageSize int32) ([]*Role, int32, error)
+	Delete(ctx context.Context, id int64) error
 	AssignRole(ctx context.Context, userId int64, roleCode string, tenantId int64) error
 	RevokeRole(ctx context.Context, userId int64, roleCode string, tenantId int64) error
 	FindUserRoles(ctx context.Context, userId int64) ([]*Role, error)

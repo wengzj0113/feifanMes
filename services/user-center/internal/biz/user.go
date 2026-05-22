@@ -55,6 +55,9 @@ func (uc *UserUseCase) Create(ctx context.Context, u *User) error {
 	if existing != nil {
 		return ErrUsernameExists
 	}
+	// If FindByUsername returned an error (e.g. DB issue), the duplicate check is
+	// skipped here. The repo.Create below will still catch duplicate keys via the
+	// MySQL 1062 → ErrUsernameExists mapping in the data layer.
 	hashed, err := bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return err

@@ -98,14 +98,13 @@ func (m *mockMaterialRepo) Delete(ctx context.Context, tenantID, id int64) error
 
 func successfulDashboardSummary() *DashboardSummary {
 	return &DashboardSummary{
-		TotalOrders:      150,
-		PendingOrders:    30,
+		TodayOrders:      150,
 		InProgressOrders: 45,
 		TodayCompleted:   12,
-		TodayOutput:      240.5,
+		PendingQC:        5,
+		PendingReport:    3,
 		PoolCount:        8,
 		OverdueCount:     3,
-		MonthlyHours:     1860.0,
 	}
 }
 
@@ -191,8 +190,8 @@ func TestDashboardService_GetDashboardSummary(t *testing.T) {
 			if got == nil {
 				t.Fatal("expected non-nil result")
 			}
-			if got.TotalOrders != tt.mockReturn.TotalOrders {
-				t.Errorf("TotalOrders = %d, want %d", got.TotalOrders, tt.mockReturn.TotalOrders)
+			if got.TodayOrders != tt.mockReturn.TodayOrders {
+				t.Errorf("TodayOrders = %d, want %d", got.TodayOrders, tt.mockReturn.TodayOrders)
 			}
 		})
 	}
@@ -1174,7 +1173,7 @@ func TestPerformanceService_GetEmployeePerformance(t *testing.T) {
 				{EmployeeId: 2, EmployeeName: "Bob", CompletedOrders: 2, AvgHoursPerOrder: 36, QCPassRate: 50},
 			},
 			mockTotal:  2,
-			wantScores: []float64{57.33, 41.67},
+			wantScores: []float64{55.83, 40.17},
 		},
 	}
 
@@ -1272,32 +1271,32 @@ func TestCalculatePerformanceScore(t *testing.T) {
 		{
 			name: "high performer - many orders, good efficiency, high pass rate",
 			emp:  &EmployeePerformance{CompletedOrders: 10, AvgHoursPerOrder: 8, QCPassRate: 95},
-			want: 57.33,
+			want: 55.83,
 		},
 		{
 			name: "low performer - few orders, poor efficiency, low pass rate",
 			emp:  &EmployeePerformance{CompletedOrders: 2, AvgHoursPerOrder: 36, QCPassRate: 50},
-			want: 41.67,
+			want: 40.17,
 		},
 		{
 			name: "edge case - zero completed orders",
 			emp:  &EmployeePerformance{CompletedOrders: 0, AvgHoursPerOrder: 0, QCPassRate: 0},
-			want: 55,
+			want: 53.5,
 		},
 		{
 			name: "edge case - zero avg hours but some orders",
 			emp:  &EmployeePerformance{CompletedOrders: 5, AvgHoursPerOrder: 0, QCPassRate: 80},
-			want: 75.17,
+			want: 73.67,
 		},
 		{
 			name: "edge case - zero QC pass rate",
 			emp:  &EmployeePerformance{CompletedOrders: 3, AvgHoursPerOrder: 12, QCPassRate: 0},
-			want: 32.5,
+			want: 31,
 		},
 		{
 			name: "maximum order score capped at 40",
 			emp:  &EmployeePerformance{CompletedOrders: 100, AvgHoursPerOrder: 4, QCPassRate: 100},
-			want: 87.5,
+			want: 86,
 		},
 		{
 			name: "with scrap and rework - PRD KPI test",
@@ -1309,7 +1308,7 @@ func TestCalculatePerformanceScore(t *testing.T) {
 				ReworkCount:      3,
 				OntimeDeliveryRate: 85,
 			},
-			want: 78.25, // Approximate weighted score with new KPIs
+			want: 67.3,
 		},
 	}
 

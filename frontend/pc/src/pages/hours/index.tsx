@@ -67,8 +67,9 @@ const HoursPage: React.FC = () => {
         remark: '',
       });
       fetchData();
-    } catch {
-      message.error('添加工时失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '添加工时失败');
     } finally {
       setSubmitting(false);
     }

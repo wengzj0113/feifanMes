@@ -53,7 +53,7 @@ func (s *TenantService) Create(ctx http.Context) error {
 	}
 
 	if err := s.uc.Create(ctx, t); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, &CreateTenantResponse{
@@ -100,7 +100,7 @@ func (s *TenantService) Update(ctx http.Context) error {
 	}
 
 	if err := s.uc.Update(ctx, t); err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{
@@ -122,7 +122,7 @@ func (s *TenantService) Get(ctx http.Context) error {
 
 	t, err := s.uc.Get(ctx, id)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, t)
@@ -151,7 +151,7 @@ func (s *TenantService) List(ctx http.Context) error {
 
 	tenants, total, err := s.uc.List(ctx, page, pageSize)
 	if err != nil {
-		return err
+		return toHTTPError(err)
 	}
 
 	return ctx.Result(200, map[string]interface{}{

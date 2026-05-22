@@ -4,7 +4,9 @@ import {
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import type { Role } from '@/types';
-import { roleApi } from '@/services/api';
+import http, { roleApi } from '@/services/api';
+import { mapRoleFromApi } from '@/utils/mapRoleFromApi';
+import { getStoredTenantId } from '@/utils/authTenant';
 import { formatDateTime } from '@/utils/helpers';
 
 const ALL_PERMISSIONS: { key: string; label: string; children: { key: string; label: string }[] }[] = [
@@ -112,8 +114,20 @@ const RolePage: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await roleApi.list();
-      setRoles(res.data ?? []);
+      const tenantId = getStoredTenantId();
+      const res = await http.get('/roles', {
+        params: {
+          pageSize: 100,
+          ...(tenantId ? { tenant_id: tenantId } : {}),
+        },
+      });
+      const body = res.data as Record<string, unknown>;
+      const rawList = Array.isArray(body.roles)
+        ? body.roles
+        : Array.isArray(body.data)
+          ? body.data
+          : [];
+      setRoles((rawList as Record<string, unknown>[]).map(mapRoleFromApi));
     } catch {
       message.error('获取角色列表失败');
     } finally {
@@ -153,8 +167,9 @@ const RolePage: React.FC = () => {
       }
       setModalOpen(false);
       fetchData();
-    } catch {
-      message.error(editingRole ? '更新失败' : '创建失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || (editingRole ? '更新失败' : '创建失败'));
     } finally {
       setSubmitting(false);
     }
@@ -165,8 +180,9 @@ const RolePage: React.FC = () => {
       await roleApi.delete(id);
       message.success('删除成功');
       fetchData();
-    } catch {
-      message.error('删除失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '删除失败');
     }
   };
 

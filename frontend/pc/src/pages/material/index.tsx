@@ -29,8 +29,8 @@ const MaterialPage: React.FC = () => {
       const params: Record<string, unknown> = { page, pageSize };
       if (searchKeyword) params.keyword = searchKeyword;
       const result = await materialApi.list(params);
-      setData(result.data?.data ?? []);
-      setTotal(result.data?.total ?? 0);
+      setData(result.data ?? []);
+      setTotal(result.total ?? 0);
     } catch {
       message.error('获取物料列表失败');
     } finally {
@@ -71,8 +71,9 @@ const MaterialPage: React.FC = () => {
       }
       setModalOpen(false);
       fetchData();
-    } catch {
-      message.error(editingMaterial ? '更新失败' : '创建失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || (editingMaterial ? '更新失败' : '创建失败'));
     } finally {
       setSubmitting(false);
     }
@@ -83,8 +84,9 @@ const MaterialPage: React.FC = () => {
       await materialApi.delete(id);
       message.success('删除成功');
       fetchData();
-    } catch {
-      message.error('删除失败');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : (e as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      message.error(msg || '删除失败');
     }
   };
 

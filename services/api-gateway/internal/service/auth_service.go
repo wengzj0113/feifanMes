@@ -6,6 +6,8 @@ import (
 
 	"feifanMES/services/api-gateway/internal/biz"
 	"feifanMES/services/api-gateway/pkg/middleware"
+
+	"github.com/go-kratos/kratos/v2/transport"
 )
 
 // AuthService implements the authentication HTTP handlers.
@@ -154,16 +156,14 @@ func (s *AuthService) Me(ctx context.Context) (*MeResponse, error) {
 	}, nil
 }
 
-// extractBearerTokenFromCtx attempts to get the Bearer token from the Kratos transport context.
+// extractBearerTokenFromCtx extracts the Bearer token from the Authorization header in the transport context.
 func extractBearerTokenFromCtx(ctx context.Context) string {
-	// This is called in a context where the auth middleware may have already
-	// validated the token. We extract it from the Authorization header again
-	// or from the claims if available.
-	claims := middleware.ClaimsFromContext(ctx)
-	if claims == nil {
-		return ""
+	if tr, ok := transport.FromServerContext(ctx); ok {
+		authHeader := tr.RequestHeader().Get("Authorization")
+		if strings.HasPrefix(authHeader, "Bearer ") {
+			return authHeader[7:]
+		}
 	}
-	_ = claims // claims do not carry the raw token string
 	return ""
 }
 

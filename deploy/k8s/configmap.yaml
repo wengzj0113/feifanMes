@@ -10,12 +10,14 @@ data:
   ORDER_CENTER_ADDR: "order-center:8002"
   NOTIFICATION_CENTER_ADDR: "notification-center:8003"
   DATA_CENTER_ADDR: "data-center:8004"
+  PROCESS_ENGINE_ADDR: "process-engine:8005"
 
   # gRPC endpoints
   USER_CENTER_GRPC_ADDR: "user-center:9001"
   ORDER_CENTER_GRPC_ADDR: "order-center:9002"
   NOTIFICATION_CENTER_GRPC_ADDR: "notification-center:9003"
   DATA_CENTER_GRPC_ADDR: "data-center:9004"
+  PROCESS_ENGINE_GRPC_ADDR: "process-engine:9005"
 
   # JWT Settings
   JWT_ISSUER: "feifan-mes"

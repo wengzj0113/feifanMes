@@ -220,13 +220,16 @@ const MainLayout: React.FC = () => {
             <Breadcrumb items={breadcrumbItems} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <Badge count={unreadCount} size="small">
-              <Button
-                type="text"
-                icon={<BellOutlined style={{ fontSize: 18 }} />}
-                onClick={() => navigate('/notifications')}
-              />
-            </Badge>
+            <span data-testid="layout-notifications-wrap">
+              <Badge count={unreadCount} size="small">
+                <Button
+                  type="text"
+                  data-testid="layout-btn-notifications"
+                  icon={<BellOutlined style={{ fontSize: 18 }} />}
+                  onClick={() => navigate('/notifications')}
+                />
+              </Badge>
+            </span>
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                 <Avatar icon={<UserOutlined />} style={{ backgroundColor: themeToken.colorPrimary }} />
